@@ -1,6 +1,8 @@
 -- Integrity rules Prisma's schema language cannot express.
 
-CREATE EXTENSION IF NOT EXISTS btree_gist;
+-- Extensions live in their own schema (Supabase convention).
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions;
 
 -- A unit can never have two live leases whose dates overlap. This holds even
 -- when two staff members try to assign the same unit at the same moment.
@@ -33,7 +35,7 @@ CREATE OR REPLACE FUNCTION audit_log_immutable() RETURNS trigger AS $$
 BEGIN
   RAISE EXCEPTION 'AuditLog rows cannot be changed or deleted';
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = '';
 
 CREATE TRIGGER audit_log_no_update
   BEFORE UPDATE OR DELETE ON "AuditLog"
