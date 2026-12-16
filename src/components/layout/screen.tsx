@@ -10,7 +10,7 @@ import { HeaderTabs, type TabItem } from "@/components/ui/tabs";
  * - desktop: large title + subtitle with actions, inside the app shell.
  */
 export function Screen({
-  title, mobileTitle, subtitle, back, tabs, actions, mobileSearch = true, children, className,
+  title, mobileTitle, subtitle, back, tabs, actions, mobileSearch = true, mobileHeaderExtra, mobileAction, children, className,
 }: {
   title: string;
   mobileTitle?: string;
@@ -19,12 +19,16 @@ export function Screen({
   tabs?: TabItem[];
   actions?: React.ReactNode;
   mobileSearch?: boolean;
+  /** Extra content under the mobile title row (e.g. the Ituze mark on Unit Setup). */
+  mobileHeaderExtra?: React.ReactNode;
+  /** Replaces the search icon at the top right on phones (e.g. Edit on Tenant Profile). */
+  mobileAction?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <>
-      {/* Mobile header + curved panel */}
+      {/* Phone header */}
       <div className="lg:hidden">
         <div className="bg-surface">
           <header className="rounded-bl-[var(--radius-panel)] bg-navy-900 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 text-white">
@@ -35,22 +39,20 @@ export function Screen({
                 <Link href="/dashboard" aria-label="Home" className="rounded-full p-1.5 hover:bg-white/10"><Home className="size-6" strokeWidth={1.75} /></Link>
               )}
               <h1 className="text-[26px] font-semibold">{mobileTitle ?? title}</h1>
-              {mobileSearch ? (
+              {mobileAction ? mobileAction : mobileSearch ? (
                 <Link href="/search" aria-label="Search" className="rounded-full p-1.5 hover:bg-white/10"><Search className="size-6" strokeWidth={1.75} /></Link>
               ) : (
                 <span className="size-9" />
               )}
             </div>
+            {mobileHeaderExtra}
             {tabs && <HeaderTabs items={tabs} />}
           </header>
         </div>
-        <div className="bg-navy-900">
-          <main className={cn("min-h-[70dvh] rounded-tr-[var(--radius-panel)] bg-surface px-5 pt-8 pb-36", className)}>{children}</main>
-        </div>
       </div>
 
-      {/* Desktop */}
-      <div className="hidden px-8 pt-6 pb-10 lg:block">
+      {/* Desktop title row */}
+      <div className="hidden px-8 pt-6 lg:block">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             {back && (
@@ -61,7 +63,11 @@ export function Screen({
           </div>
           {actions && <div className="flex items-center gap-3">{actions}</div>}
         </div>
-        <div className={className}>{children}</div>
+      </div>
+
+      {/* Page body, rendered once: the curved light panel on phones, plain on desktop. */}
+      <div className="bg-navy-900 lg:bg-transparent">
+        <main className={cn("min-h-[70dvh] rounded-tr-[var(--radius-panel)] bg-surface px-5 pt-8 pb-36 lg:min-h-0 lg:rounded-none lg:bg-transparent lg:px-8 lg:pt-0 lg:pb-10", className)}>{children}</main>
       </div>
     </>
   );

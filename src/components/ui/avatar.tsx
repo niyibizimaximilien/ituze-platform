@@ -14,7 +14,7 @@ function paletteFor(name: string) {
 export function Avatar({ name, src, size = 48, className, round }: { name: string; src?: string | null; size?: number; className?: string; round?: boolean }) {
   const shape = round ? "rounded-full" : size >= 64 ? "rounded-3xl" : "rounded-2xl";
   if (src) {
-    return <Image src={src} alt={name} width={size} height={size} className={cn("shrink-0 object-cover", shape, className)} style={{ width: size, height: size }} />;
+    return <Image src={src} unoptimized={src.startsWith("/files/")} alt={name} width={size} height={size} className={cn("shrink-0 object-cover", shape, className)} style={{ width: size, height: size }} />;
   }
   return (
     <span

@@ -15,16 +15,16 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 4 | Password reset | designed | designed | 1 | ✅ built |
 | – | Welcome / onboarding | **4** | designed | 1 | ✅ built |
 | 5 | Portfolio dashboard | **3** | designed (21/23 language) | 1 | ✅ built, live figures |
-| 6 | Properties overview | **10** | designed (table) | 2 | ⏳ |
-| 7 | Property details | **7** | designed | 2 | ⏳ |
-| 8 | Add property | **2** | designed | 2 | ⏳ |
-| 9 | Edit property | 2 (prefilled) | designed | 2 | ⏳ |
-| 10 | Rental unit setup | **9** | designed | 2 | ⏳ |
-| 11 | Rental unit details | designed | designed | 2 | ⏳ |
-| 12 | Occupied unit overview | **8** | designed | 2 | ⏳ |
-| 13 | Tenant management | **6** | designed | 2 | ⏳ |
-| 14 | Add tenant | **1** | designed | 2 | ⏳ |
-| 15 | Tenant profile | **5** | designed | 2 | ⏳ |
+| 6 | Properties overview | **10** | designed (table) | 2 | ✅ built |
+| 7 | Property details | **7** | designed | 2 | ✅ built |
+| 8 | Add property | **2** | designed | 2 | ✅ built |
+| 9 | Edit property | 2 (prefilled) | designed | 2 | ✅ built |
+| 10 | Rental unit setup | **9** | designed | 2 | ✅ built |
+| 11 | Rental unit details | designed | designed | 2 | ✅ built |
+| 12 | Occupied unit overview | **8** | designed | 2 | ✅ built |
+| 13 | Tenant management | **6** | designed | 2 | ✅ built |
+| 14 | Add tenant | **1** | designed | 2 | ✅ built |
+| 15 | Tenant profile | **5** | designed | 2 | ✅ built |
 | 16 | Tenant rental account | designed (5 extended) | designed | 3 | ⏳ |
 | 17 | Lease overview | **11** | **25** | 3 | ⏳ |
 | 18 | Create lease | designed | designed | 3 | ⏳ |
@@ -53,6 +53,26 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 39 | Account settings | **16** | **24** | 5 | ⏳ |
 | 40 | Organization settings | 16 → designed | **24** org card | 5 | ⏳ |
 
+## Phase 2 routes
+
+| Route | Mockup | Notes |
+|---|---|---|
+| `/properties` | 10 | Phone list; desktop card grid with occupancy bar and rent roll |
+| `/properties/new`, `/properties/[id]/edit` | 2 | Photo upload, unit-count stepper, rent range; archive from edit |
+| `/properties/[id]` | 7 | Occupancy, monthly income, due payments, open repairs, units |
+| `/units` | 9 | Unit Setup; desktop table with status tabs and property filter |
+| `/units/new`, `/units/[id]/edit` | designed | Add one unit or several (A1–A4) at once |
+| `/units/[id]` | designed | Current tenant, balance, lease history, repairs |
+| `/units/occupied` | 8 | Due soon / recently paid; WhatsApp and SMS reminders on desktop |
+| `/tenants` | 6 | All / Active / New (last 30 days); rent state per tenant |
+| `/tenants/new` | 1 | With a unit: starts the lease, rent schedule, marks unit occupied |
+| `/tenants/[id]`, `/tenants/[id]/edit` | 5 | Latest payment, balance, lease end, notes, reminders |
+
+Dashboard extras (approved 2026-12-16): today's to-do, collection rate vs
+last month, arrears ageing, vacancy cost, net income per property, rent
+calendar, quick actions and WhatsApp/SMS reminders. Each panel prints its
+data source. Record payment and log repair join Quick actions in Phases 3–4.
+
 ## Decisions on mockup inconsistencies
 
 - **Currency.** Mobile mockups show `$`; desktop and Property Details show RWF.
@@ -65,5 +85,10 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
   page is unreachable on a phone.
 - **"Upgrade Plan" cards** in the desktop sidebar become "Add Property", since
   there's no paid plan in the brief.
+- **Add Tenant creates the lease.** Mockup 1 asks for unit, move-in date and
+  rent, so saving with a unit starts a 12-month lease (end date editable)
+  and its monthly rent schedule. Without a unit the tenant is a prospect.
+- **Avatars.** Mockups show illustrated faces; the app shows the uploaded
+  photo, or the person's initials on a soft colour.
 - **Sample counts** in the mockups (12 tenants, 41/48 units...) are design
   placeholders; real screens show database counts.

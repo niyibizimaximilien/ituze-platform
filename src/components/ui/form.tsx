@@ -69,6 +69,25 @@ export function StackedInput({ icon: Icon, label, error, className, ...rest }: C
   );
 }
 
+/** StackedInput's select twin (Add Tenant "Assigned Unit"). */
+export function StackedSelect({ icon: Icon, label, error, className, children, ...rest }: ComponentProps<"select"> & { icon: LucideIcon; label: string; error?: string }) {
+  return (
+    <div className={className}>
+      <label className={cn("relative flex items-center gap-4 rounded-3xl bg-field px-5 py-3 ring-coral-400 focus-within:ring-2", error && "ring-2 ring-danger-600")}>
+        <Icon className="size-6 shrink-0 text-navy-700" strokeWidth={1.6} aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-medium text-navy-900">{label}</span>
+          <select className="w-full appearance-none bg-transparent pr-8 text-[15px] text-navy-900 outline-none" aria-invalid={!!error || undefined} {...rest}>
+            {children}
+          </select>
+        </span>
+        <ChevronDown className="pointer-events-none absolute right-5 size-5 text-navy-700" aria-hidden />
+      </label>
+      {error && <p className="mt-1.5 px-2 text-sm text-danger-600" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return <p className="rounded-2xl bg-danger-50 px-4 py-3 text-sm text-danger-600" role="alert">{message}</p>;

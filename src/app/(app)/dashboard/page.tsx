@@ -13,7 +13,9 @@ import { IncomeChart } from "@/components/charts/income-chart";
 import { OccupancyRing } from "@/components/charts/occupancy-ring";
 import { daysBetween, kigaliToday } from "@/lib/dates";
 import { formatDate, formatRWF } from "@/lib/format";
-import { requireActor } from "@/server/auth/current";
+import { getViewer, requireActor } from "@/server/auth/current";
+import { getInsights } from "@/server/services/insights";
+import { AgeingPanel, CollectionPanel, NetIncomePanel, QuickActions, RentCalendar, TodoPanel, VacancyPanel } from "@/components/dashboard/insights";
 import { getDashboard, listPropertyOptions } from "@/server/services/dashboard";
 
 export const metadata = { title: "Dashboard" };
@@ -29,10 +31,14 @@ function parseMonth(m?: string) {
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Search> }) {
   const actor = await requireActor("dashboard.view");
   const sp = await searchParams;
-  const [data, properties] = await Promise.all([
-    getDashboard(actor, { propertyId: sp.property || undefined, month: parseMonth(sp.month) }),
+  const filters = { propertyId: sp.property || undefined, month: parseMonth(sp.month) };
+  const [data, properties, insights, viewer] = await Promise.all([
+    getDashboard(actor, filters),
     listPropertyOptions(actor),
+    getInsights(actor, filters),
+    getViewer(),
   ]);
+  const canRemind = actor.permissions.has("arrears.follow_up");
   const t = data.totals;
   const monthLabel = new Date(data.period.start.getTime() + 3 * 3600_000).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
   const canAdd = actor.permissions.has("properties.manage");
@@ -77,7 +83,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ) : (
           <div className="mt-6 space-y-3">
             <StatRow icon={Home} tone="violet" title="Total Properties" caption="All managed properties" value={t.properties} href="/properties" />
-            <StatRow icon={Users} tone="green" title="Occupied Units" caption="Units currently rented" value={`${t.occupied} / ${t.units}`} href="/units?status=OCCUPIED" />
+            <StatRow icon={Users} tone="green" title="Occupied Units" caption="Units currently rented" value={`${t.occupied} / ${t.units}`} href="/units/occupied" />
             <StatRow icon={Coins} tone="amber" title="Rent Collected" caption="This month" value={formatRWF(t.collected)} valueClass="text-base" href="/payments" />
             <StatRow icon={Wrench} tone="coral" title="Pending Issues" caption="Maintenance & requests" value={t.pendingMaintenance} href="/maintenance" />
             {showDetails && (
@@ -86,6 +92,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <StatRow icon={AlertTriangle} tone="coral" title="Outstanding Rent" caption={`${t.tenantsInArrears} tenants behind`} value={formatRWF(t.outstanding)} valueClass="text-base text-danger-600" href="/arrears" />
                 <StatRow icon={Receipt} tone="teal" title="Expenses" caption="Approved this month" value={formatRWF(t.expenses)} valueClass="text-base" href="/expenses" />
                 <StatRow icon={TrendingUp} tone="green" title="Occupancy Rate" caption={`${t.vacant} vacant units`} value={`${t.occupancyRate}%`} />
+                <StatRow icon={Coins} tone="green" title="Collection Rate" caption={insights.collection.lastMonth != null ? `Last month ${insights.collection.lastMonth}%` : "Rent due this month that's paid"} value={insights.collection.thisMonth != null ? `${insights.collection.thisMonth}%` : "—"} />
+                <StatRow icon={Home} tone="coral" title="Vacancy Cost" caption={`${insights.vacancy.units} vacant units / month`} value={formatRWF(insights.vacancy.monthly)} valueClass="text-base text-danger-600" href="/units?status=AVAILABLE" />
+                <div className="space-y-4 pt-3">
+                  <QuickActions perms={actor.permissions} />
+                  <TodoPanel data={insights} canRemind={canRemind} orgName={viewer?.orgName} />
+                  {insights.visible.arrears && <AgeingPanel data={insights} />}
+                  {insights.visible.money && <NetIncomePanel data={insights} monthLabel={monthLabel} className="overflow-x-auto" />}
+                  <RentCalendar data={insights} monthLabel={monthLabel} />
+                </div>
                 <MobileList title="Leases ending soon" empty="No leases end in the next 60 days." items={data.expiringLeases.map((l) => ({ id: l.id, name: l.tenant.fullName, photo: l.tenant.photoUrl, line: `${l.property.name} · Unit ${l.unit.name}`, right: `${daysBetween(today, l.endDate)} days`, href: `/leases/${l.id}` }))} />
                 <MobileList title="Recent payments" empty="No payments recorded yet." items={data.recentPayments.map((p) => ({ id: p.id, name: p.tenant.fullName, photo: p.tenant.photoUrl, line: formatDate(p.paidAt), right: `+${formatRWF(p.amount)}`, href: `/payments/${p.id}` }))} />
               </>
@@ -115,6 +130,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+              <TodoPanel data={insights} canRemind={canRemind} orgName={viewer?.orgName} />
+              <div className="grid content-start gap-6 lg:grid-cols-2 xl:grid-cols-1">
+                <QuickActions perms={actor.permissions} />
+                <CollectionPanel data={insights} />
+                <VacancyPanel data={insights} />
+              </div>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
               <Card>
                 <CardHeader
                   title="Rent Collection"
@@ -132,6 +156,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <OccupancyRing occupied={t.occupied} vacant={t.vacant} reserved={t.reserved} other={t.underMaintenance} />
               </Card>
             </div>
+
+            <div className="grid gap-6 xl:grid-cols-[1fr_1.6fr]">
+              {insights.visible.arrears && <AgeingPanel data={insights} />}
+              {insights.visible.money && <NetIncomePanel data={insights} monthLabel={monthLabel} />}
+            </div>
+
+            <RentCalendar data={insights} monthLabel={monthLabel} />
 
             <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
               <Card>

@@ -12,7 +12,7 @@ export function StatRow({
     <div className="flex items-center gap-4 rounded-3xl bg-lavender-100/80 px-4 py-3.5">
       <IconTile icon={icon} tone={tone} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[17px] font-medium text-navy-900">{title}</p>
+        <p className="line-clamp-2 text-[17px] leading-snug font-medium text-navy-900">{title}</p>
         {caption && <p className="truncate text-sm text-muted">{caption}</p>}
       </div>
       <div className={cn("shrink-0 text-right text-lg font-semibold text-navy-900", valueClass)}>{value}</div>

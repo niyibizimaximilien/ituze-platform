@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // Every screen shows live, per-user data from the database, so pages render
   // per request. Cache Components stays off until we have public pages.
   serverExternalPackages: ["@node-rs/argon2"],
+  // Property, unit and tenant photos are sent with their forms (max 5 MB each).
+  experimental: { serverActions: { bodySizeLimit: "12mb" } },
   turbopack: {
     rules: {
       "*.css": {

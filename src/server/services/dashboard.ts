@@ -169,7 +169,7 @@ async function incomeTrend(ctx: ActorContext, leaseWhere: object, month?: Date) 
 export async function listPropertyOptions(ctx: ActorContext) {
   return db.property.findMany({
     where: { organizationId: ctx.organizationId, status: { not: "ARCHIVED" }, ...(ctx.propertyIds ? { id: { in: [...ctx.propertyIds] } } : {}) },
-    select: { id: true, name: true },
+    select: { id: true, name: true, rentMin: true },
     orderBy: { name: "asc" },
   });
 }
