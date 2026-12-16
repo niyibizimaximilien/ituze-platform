@@ -1,0 +1,69 @@
+# Design coverage
+
+Every screen in the brief, the mockup it follows, and when it is built. Nothing
+in the 27 mockups is dropped. Where a screen has no mockup, it is designed in
+the same visual language (navy + coral + lavender, S-curve panels, icon tiles,
+pill badges) and listed as "designed".
+
+Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 desktop, 27 logo).
+
+| # | Screen (brief §5) | Mobile | Desktop | Phase | Status |
+|---|---|---|---|---|---|
+| 1 | Login | designed (onboarding style) | designed (split panel) | 1 | ✅ built |
+| 2 | Registration / invitation | designed | designed | 1 | ✅ built |
+| 3 | Forgot password | designed | designed | 1 | ✅ built |
+| 4 | Password reset | designed | designed | 1 | ✅ built |
+| – | Welcome / onboarding | **4** | designed | 1 | ✅ built |
+| 5 | Portfolio dashboard | **3** | designed (21/23 language) | 1 | ✅ built, live figures |
+| 6 | Properties overview | **10** | designed (table) | 2 | ⏳ |
+| 7 | Property details | **7** | designed | 2 | ⏳ |
+| 8 | Add property | **2** | designed | 2 | ⏳ |
+| 9 | Edit property | 2 (prefilled) | designed | 2 | ⏳ |
+| 10 | Rental unit setup | **9** | designed | 2 | ⏳ |
+| 11 | Rental unit details | designed | designed | 2 | ⏳ |
+| 12 | Occupied unit overview | **8** | designed | 2 | ⏳ |
+| 13 | Tenant management | **6** | designed | 2 | ⏳ |
+| 14 | Add tenant | **1** | designed | 2 | ⏳ |
+| 15 | Tenant profile | **5** | designed | 2 | ⏳ |
+| 16 | Tenant rental account | designed (5 extended) | designed | 3 | ⏳ |
+| 17 | Lease overview | **11** | **25** | 3 | ⏳ |
+| 18 | Create lease | designed | designed | 3 | ⏳ |
+| 19 | Lease details | **17** | designed | 3 | ⏳ |
+| 20 | Edit / renew lease | 17 → form | designed | 3 | ⏳ |
+| 21 | Rent collection | **15** | **21** | 3 | ⏳ |
+| 22 | Payment details | **14** | designed | 3 | ⏳ |
+| 23 | Payment receipt | designed (printable) | designed | 3 | ⏳ |
+| 24 | Outstanding rent & arrears | designed (15 "Due" tab) | designed | 3 | ⏳ |
+| – | Record payment | **13** | 21 side panel | 3 | ⏳ |
+| – | Transaction history | **12** | 21 table | 3 | ⏳ |
+| 25 | Expense overview | designed | **26** | 4 | ⏳ |
+| 26 | Add expense | designed | designed | 4 | ⏳ |
+| 27 | Expense details | designed | designed | 4 | ⏳ |
+| 28 | Financial reports | **20** | **23** | 4 | ⏳ |
+| 29 | Maintenance overview | **18** | **22** | 4 | ⏳ |
+| 30 | Create maintenance request | designed | designed | 4 | ⏳ |
+| 31 | Maintenance request details | **19** | 22 side panel | 4 | ⏳ |
+| 32 | Assign maintenance task | designed | 22 "Assign Technician" | 4 | ⏳ |
+| 33 | Maintenance history | designed | designed | 4 | ⏳ |
+| 34 | Notifications | designed | designed | 5 | ⏳ |
+| 35 | Tenant messaging | designed | designed (23 "Messages") | 5 | ⏳ |
+| 36 | Team management | designed | **24** team card | 5 | ⏳ |
+| 37 | Staff profile | designed | designed | 5 | ⏳ |
+| 38 | Roles & permissions | designed | 24 → designed | 5 | ⏳ |
+| 39 | Account settings | **16** | **24** | 5 | ⏳ |
+| 40 | Organization settings | 16 → designed | **24** org card | 5 | ⏳ |
+
+## Decisions on mockup inconsistencies
+
+- **Currency.** Mobile mockups show `$`; desktop and Property Details show RWF.
+  Everything uses RWF (`RWF 1,250,000`), as agreed.
+- **Logo.** App screens use a coral house outline; mockup 27 is a four-part
+  mark. Screens use the house (as the mockups do); the four-part mark is kept
+  in `components/brand/logo.tsx` for when an SVG master is supplied.
+- **Mobile navigation.** Mockup 5 shows four bottom tiles (Home, Properties,
+  Tenants, Payments). A fifth "More" tile opens the remaining modules so no
+  page is unreachable on a phone.
+- **"Upgrade Plan" cards** in the desktop sidebar become "Add Property", since
+  there's no paid plan in the brief.
+- **Sample counts** in the mockups (12 tenants, 41/48 units...) are design
+  placeholders; real screens show database counts.
