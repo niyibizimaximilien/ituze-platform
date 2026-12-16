@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/*
+ * Ituze design tokens, sampled from the approved mockups.
+ * Navy = structure (headers, sidebar), coral = primary action, lavender = brand
+ * accent and page backdrop. Status colours mirror the pill badges in the designs.
+ */
+@theme {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy-50: #eef0fb;
+  --color-navy-100: #dfe2f5;
+  --color-navy-300: #8e93b8;
+  --color-navy-500: #4a4f78;
+  --color-navy-700: #2a2f5a;
+  --color-navy-800: #23264e;
+  --color-navy-900: #1c2141;
+  --color-navy-950: #151841;
+
+  --color-coral-50: #fff1f1;
+  --color-coral-100: #fee2e3;
+  --color-coral-200: #fdc5c7;
+  --color-coral-400: #fd7a80;
+  --color-coral-500: #fd575f;
+  --color-coral-600: #ec3f48;
+  --color-coral-700: #c82d36;
+
+  --color-lavender-50: #f5f6ff;
+  --color-lavender-100: #edeefe;
+  --color-lavender-200: #e3e4fb;
+  --color-lavender-300: #d5d6f8;
+  --color-lavender-400: #aea0fd;
+  --color-lavender-500: #8b7cf6;
+  --color-lavender-600: #6a5ae0;
+
+  --color-ink: #1c2141;
+  --color-muted: #6b6f8e;
+  --color-subtle: #9a9db8;
+
+  --color-surface: #f5f6ff;
+  --color-field: #eceefc;
+  --color-backdrop: #e3e4fb;
+
+  --color-success-50: #e3f4ec;
+  --color-success-600: #1f9d63;
+  --color-success-700: #17784b;
+  --color-danger-50: #fee4e6;
+  --color-danger-600: #e5484d;
+  --color-warning-50: #fff0dc;
+  --color-warning-600: #e08a1e;
+  --color-info-50: #e2edfe;
+  --color-info-600: #3b7cf0;
+  --color-violet-50: #ebe8fe;
+  --color-violet-600: #5b4fd6;
+  --color-teal-50: #ddf5f6;
+  --color-teal-600: #1597a5;
+
+  --radius-panel: 4rem;
+  --shadow-card: 0 1px 2px rgb(28 33 65 / 0.04), 0 8px 24px -12px rgb(28 33 65 / 0.12);
+  --shadow-fab: 0 12px 24px -8px rgb(253 87 95 / 0.55);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-backdrop);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Inputs keep the soft lavender field look across browsers */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

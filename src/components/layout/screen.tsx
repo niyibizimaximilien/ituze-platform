@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { ChevronLeft, Home, Search } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { HeaderTabs, type TabItem } from "@/components/ui/tabs";
+
+/**
+ * One page frame, two presentations:
+ * - mobile: navy header (title, back/home, search, segmented tabs) flowing
+ *   into a light panel through the S-curve seen in every mockup;
+ * - desktop: large title + subtitle with actions, inside the app shell.
+ */
+export function Screen({
+  title, mobileTitle, subtitle, back, tabs, actions, mobileSearch = true, children, className,
+}: {
+  title: string;
+  mobileTitle?: string;
+  subtitle?: string;
+  back?: string;
+  tabs?: TabItem[];
+  actions?: React.ReactNode;
+  mobileSearch?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <>
+      {/* Mobile header + curved panel */}
+      <div className="lg:hidden">
+        <div className="bg-surface">
+          <header className="rounded-bl-[var(--radius-panel)] bg-navy-900 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 text-white">
+            <div className="flex items-center justify-between">
+              {back ? (
+                <Link href={back} aria-label="Back" className="-ml-1 rounded-full p-1.5 hover:bg-white/10"><ChevronLeft className="size-7" /></Link>
+              ) : (
+                <Link href="/dashboard" aria-label="Home" className="rounded-full p-1.5 hover:bg-white/10"><Home className="size-6" strokeWidth={1.75} /></Link>
+              )}
+              <h1 className="text-[26px] font-semibold">{mobileTitle ?? title}</h1>
+              {mobileSearch ? (
+                <Link href="/search" aria-label="Search" className="rounded-full p-1.5 hover:bg-white/10"><Search className="size-6" strokeWidth={1.75} /></Link>
+              ) : (
+                <span className="size-9" />
+              )}
+            </div>
+            {tabs && <HeaderTabs items={tabs} />}
+          </header>
+        </div>
+        <div className="bg-navy-900">
+          <main className={cn("min-h-[70dvh] rounded-tr-[var(--radius-panel)] bg-surface px-5 pt-8 pb-36", className)}>{children}</main>
+        </div>
+      </div>
+
+      {/* Desktop */}
+      <div className="hidden px-8 pt-6 pb-10 lg:block">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            {back && (
+              <Link href={back} className="mb-2 inline-flex items-center gap-1 text-sm text-muted hover:text-navy-900"><ChevronLeft className="size-4" /> Back</Link>
+            )}
+            <h1 className="text-[32px] font-bold tracking-tight text-navy-900">{title}</h1>
+            {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+          </div>
+          {actions && <div className="flex items-center gap-3">{actions}</div>}
+        </div>
+        <div className={className}>{children}</div>
+      </div>
+    </>
+  );
+}
