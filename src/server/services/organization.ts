@@ -30,35 +30,33 @@ export const DEFAULT_ORG_SETTINGS = {
   expenseApprovalThreshold: 0, // expenses above this need approval; 0 = all need approval
 };
 
-/** Make sure every permission key in code exists in the Permission table. Idempotent. */
+/**
+ * Make sure every permission key in code exists in the Permission table.
+ * One round trip: this runs inside sign-up, often against a remote database.
+ */
 export async function syncPermissions(tx: Prisma.TransactionClient) {
-  for (const [key, meta] of Object.entries(PERMISSIONS)) {
-    await tx.permission.upsert({
-      where: { key },
-      create: { key, module: meta.module, description: meta.description },
-      update: { module: meta.module, description: meta.description },
-    });
-  }
+  await tx.permission.createMany({
+    data: Object.entries(PERMISSIONS).map(([key, meta]) => ({ key, module: meta.module, description: meta.description })),
+    skipDuplicates: true,
+  });
 }
 
-/** Seed a new organization's system roles and configurable lists. Returns role ids by key. */
+/**
+ * Seed a new organization's system roles and configurable lists. Returns role
+ * ids by key. Uses bulk inserts only, so it costs a handful of round trips.
+ */
 export async function bootstrapOrganization(tx: Prisma.TransactionClient, organizationId: string) {
   await syncPermissions(tx);
 
-  const roleIds = {} as Record<SystemRoleKey, string>;
-  for (const [key, def] of Object.entries(SYSTEM_ROLES) as [SystemRoleKey, (typeof SYSTEM_ROLES)[SystemRoleKey]][]) {
-    const role = await tx.role.create({
-      data: {
-        organizationId,
-        key,
-        name: def.name,
-        description: def.description,
-        isSystem: true,
-        permissions: { create: def.permissions.map((permissionKey) => ({ permissionKey })) },
-      },
-    });
-    roleIds[key] = role.id;
-  }
+  const entries = Object.entries(SYSTEM_ROLES) as [SystemRoleKey, (typeof SYSTEM_ROLES)[SystemRoleKey]][];
+  const roles = await tx.role.createManyAndReturn({
+    data: entries.map(([key, def]) => ({ organizationId, key, name: def.name, description: def.description, isSystem: true })),
+    select: { id: true, key: true },
+  });
+  const roleIds = Object.fromEntries(roles.map((r) => [r.key, r.id])) as Record<SystemRoleKey, string>;
+  await tx.rolePermission.createMany({
+    data: entries.flatMap(([key, def]) => def.permissions.map((permissionKey) => ({ roleId: roleIds[key], permissionKey }))),
+  });
 
   await tx.propertyType.createMany({
     data: DEFAULT_PROPERTY_TYPES.map((t) => ({ organizationId, ...t })),

@@ -12,6 +12,8 @@ const LOCK_MINUTES = 15;
 const RESET_TTL_MS = 60 * 60 * 1000; // 1 hour
 const VERIFY_TTL_MS = 48 * 60 * 60 * 1000; // 48 hours
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+// Generous limits: the database may be in another region (e.g. Supabase eu-west-3).
+const TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 };
 
 // Used so a login for an unknown email costs the same time as a real one.
 let dummyHash: Promise<string> | null = null;
@@ -54,7 +56,7 @@ export async function registerOwner(input: {
       after: { name: org.name },
     });
     return { user, organization: org, membership };
-  });
+  }, TX_OPTIONS);
 }
 
 export type LoginResult =
@@ -171,7 +173,7 @@ export async function resetPassword(token: string, newPassword: string) {
     if (claimed.count !== 1) throw new DomainError("This reset link has already been used.");
     await tx.user.update({ where: { id: row.userId }, data: { passwordHash, failedLogins: 0, lockedUntil: null } });
     await audit(tx, null, { actorId: row.userId, action: "auth.password_reset" });
-  });
+  }, TX_OPTIONS);
   await invalidateUserSessions(db, row.userId);
   return { userId: row.userId };
 }
@@ -250,7 +252,7 @@ export async function inviteMember(
     });
     await audit(tx, ctx, { action: "member.invite", entityType: "Invitation", entityId: inv.id, after: { email, role: role.key } });
     return inv;
-  });
+  }, TX_OPTIONS);
   return { invitation, token };
 }
 
@@ -317,5 +319,5 @@ export async function acceptInvitation(token: string, input: { fullName?: string
       entityId: membership.id,
     });
     return { userId: user.id, organizationId: inv.organizationId };
-  });
+  }, TX_OPTIONS);
 }
