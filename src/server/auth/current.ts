@@ -3,10 +3,9 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "../db/client";
-import { buildActorContext } from "../services/auth";
 import { createSession, invalidateSession, SESSION_TTL_MS, validateSessionToken } from "./session";
 import { ForbiddenError, type ActorContext } from "./context";
-import type { PermissionKey } from "./permissions";
+import { isPermissionKey, type PermissionKey } from "./permissions";
 
 export const SESSION_COOKIE = "ituze_session";
 
@@ -53,11 +52,41 @@ export const getSession = cache(async () => {
   return validateSessionToken(db, token);
 });
 
-/** Actor for the signed-in user's active organization, or null. */
-export const getActor = cache(async (): Promise<ActorContext | null> => {
+/** The signed-in user's membership in their active organization (from the session query; no extra round trip). */
+const getMembership = cache(async () => {
   const session = await getSession();
   if (!session?.organizationId) return null;
-  return buildActorContext(session.userId, session.organizationId, await requestMeta());
+  return session.user.memberships.find((m) => m.organizationId === session.organizationId) ?? null;
+});
+
+/** Actor for the signed-in user's active organization, or null. */
+export const getActor = cache(async (): Promise<ActorContext | null> => {
+  const m = await getMembership();
+  if (!m) return null;
+  const meta = await requestMeta();
+  return {
+    userId: m.userId,
+    organizationId: m.organizationId,
+    membershipId: m.id,
+    roleKey: m.role.key,
+    permissions: new Set(m.role.permissions.map((p) => p.permissionKey).filter(isPermissionKey)),
+    propertyIds: m.allProperties ? null : m.propertyAccess.map((a) => a.propertyId),
+    ipAddress: meta.ipAddress ?? null,
+    userAgent: meta.userAgent ?? null,
+  };
+});
+
+/** Name, title and organization for the app frame. */
+export const getViewer = cache(async () => {
+  const session = await getSession();
+  const m = await getMembership();
+  if (!session || !m) return null;
+  return {
+    fullName: session.user.fullName,
+    avatarUrl: session.user.avatarUrl,
+    title: m.title ?? m.role.name,
+    orgName: m.organization.name,
+  };
 });
 
 /** For pages: send signed-out users to /login. */

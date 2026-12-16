@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "navy";
@@ -30,12 +30,21 @@ export function buttonClass(variant: Variant = "primary", size: Size = "md", cla
 
 type Common = { variant?: Variant; size?: Size; arrow?: boolean; icon?: ReactNode; className?: string; children: ReactNode };
 
-export function Button({ variant, size, arrow, icon, className, children, ...rest }: Common & ComponentProps<"button">) {
+/**
+ * `pending` swaps the icon/arrow for a spinner and blocks double submits the
+ * instant the button is pressed, so a slow server never feels like a dead click.
+ */
+export function Button({ variant, size, arrow, icon, className, children, pending, disabled, ...rest }: Common & { pending?: boolean } & ComponentProps<"button">) {
   return (
-    <button className={buttonClass(variant, size, className)} {...rest}>
-      {icon}
+    <button
+      className={buttonClass(variant, size, cn(pending && "cursor-wait disabled:opacity-90", className))}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      {...rest}
+    >
+      {pending ? <LoaderCircle className="size-5 animate-spin" aria-hidden /> : icon}
       {children}
-      {arrow && <ArrowRight className="size-5" aria-hidden />}
+      {arrow && !pending && <ArrowRight className="size-5" aria-hidden />}
     </button>
   );
 }

@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { Suspense, use } from "react";
 import { Bell, ChevronDown, CircleHelp, LogOut, Search, Settings, User } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { signOutAction } from "@/app/(auth)/actions";
+import type { UnreadCounts } from "./nav-pending";
 
 export type Viewer = { fullName: string; title: string; avatarUrl: string | null; orgName: string };
 
 /** Desktop top bar: global search, notifications, help and the account menu. */
-export function Topbar({ viewer, unread }: { viewer: Viewer; unread: number }) {
+export function Topbar({ viewer, unread }: { viewer: Viewer; unread: Promise<UnreadCounts> }) {
   return (
     <header className="hidden items-center gap-4 px-8 pt-6 lg:flex">
       <form action="/search" className="flex h-12 w-full max-w-md items-center gap-3 rounded-full bg-white/70 px-5 shadow-card">
@@ -14,9 +16,11 @@ export function Topbar({ viewer, unread }: { viewer: Viewer; unread: number }) {
         <input name="q" placeholder="Search tenants, properties, or payments..." className="w-full bg-transparent text-sm outline-none placeholder:text-muted" aria-label="Search" />
       </form>
       <div className="ml-auto flex items-center gap-3">
-        <Link href="/notifications" className="relative inline-flex size-12 items-center justify-center rounded-full bg-white/70 text-navy-900 shadow-card hover:bg-white" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+        <Link href="/notifications" className="relative inline-flex size-12 items-center justify-center rounded-full bg-white/70 text-navy-900 shadow-card hover:bg-white" aria-label="Notifications">
           <Bell className="size-5" />
-          {unread > 0 && <span className="absolute top-3 right-3.5 size-2.5 rounded-full bg-coral-500 ring-2 ring-white" />}
+          <Suspense fallback={null}>
+            <BellDot unread={unread} />
+          </Suspense>
         </Link>
         <Link href="/help" className="inline-flex size-12 items-center justify-center rounded-full text-navy-900 hover:bg-white/60" aria-label="Help">
           <CircleHelp className="size-5" />
@@ -41,5 +45,15 @@ export function Topbar({ viewer, unread }: { viewer: Viewer; unread: number }) {
         </details>
       </div>
     </header>
+  );
+}
+
+function BellDot({ unread }: { unread: Promise<UnreadCounts> }) {
+  const { unreadNotifications } = use(unread);
+  if (unreadNotifications <= 0) return null;
+  return (
+    <span className="absolute top-3 right-3.5 size-2.5 rounded-full bg-coral-500 ring-2 ring-white">
+      <span className="sr-only">{unreadNotifications} unread</span>
+    </span>
   );
 }

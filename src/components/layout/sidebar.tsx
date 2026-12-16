@@ -1,24 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Suspense, use } from "react";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Wordmark } from "@/components/brand/logo";
 import { NAV } from "./nav";
+import { LinkSpinner, usePendingHref, type UnreadCounts } from "./nav-pending";
 
-export function Sidebar({ allowed, unread, canAddProperty }: { allowed: string[]; unread: number; canAddProperty: boolean }) {
-  const pathname = usePathname();
+export function Sidebar({ allowed, unread, canAddProperty }: { allowed: string[]; unread: Promise<UnreadCounts>; canAddProperty: boolean }) {
+  const { isActive, onNavigate } = usePendingHref();
   const items = NAV.filter((n) => allowed.includes(n.key) && n.key !== "notifications");
   const main = items.filter((n) => n.group === "main");
   const admin = items.filter((n) => n.group === "admin");
 
   const link = (n: (typeof NAV)[number]) => {
-    const active = pathname === n.href || pathname.startsWith(n.href + "/");
+    const active = isActive(n.href);
     return (
       <li key={n.key}>
         <Link
           href={n.href}
+          onClick={onNavigate(n.href)}
           aria-current={active ? "page" : undefined}
           className={cn(
             "flex items-center gap-3.5 rounded-2xl px-4 py-2.5 text-[15px] transition-colors",
@@ -27,8 +29,11 @@ export function Sidebar({ allowed, unread, canAddProperty }: { allowed: string[]
         >
           <n.icon className="size-5" strokeWidth={1.75} aria-hidden />
           <span className="flex-1">{n.label}</span>
-          {n.key === "messages" && unread > 0 && (
-            <span className="rounded-full bg-coral-500 px-2 text-xs text-white">{unread}</span>
+          <LinkSpinner />
+          {n.key === "messages" && (
+            <Suspense fallback={null}>
+              <MessagesBadge unread={unread} active={active} />
+            </Suspense>
           )}
         </Link>
       </li>
@@ -59,6 +64,14 @@ export function Sidebar({ allowed, unread, canAddProperty }: { allowed: string[]
         )}
       </div>
     </aside>
+  );
+}
+
+function MessagesBadge({ unread, active }: { unread: Promise<UnreadCounts>; active: boolean }) {
+  const { unreadMessages } = use(unread);
+  if (unreadMessages <= 0) return null;
+  return (
+    <span className={cn("rounded-full px-2 text-xs", active ? "bg-white text-coral-600" : "bg-coral-500 text-white")}>{unreadMessages}</span>
   );
 }
 

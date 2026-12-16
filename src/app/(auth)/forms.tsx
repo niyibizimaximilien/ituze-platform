@@ -24,7 +24,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       <div className="text-right">
         <Link href="/forgot-password" className="text-sm font-medium text-coral-500 hover:text-coral-600">Forgot password?</Link>
       </div>
-      <Button size="lg" arrow disabled={pending}>{pending ? "Signing in..." : "Sign In"}</Button>
+      <Button size="lg" arrow pending={pending}>{pending ? "Signing in..." : "Sign In"}</Button>
     </form>
   );
 }
@@ -51,7 +51,7 @@ export function RegisterForm() {
       <Field label="Password" error={e.password} hint="At least 8 characters, with a letter and a number.">
         <TextInput icon={Lock} name="password" type="password" autoComplete="new-password" placeholder="Create a password" invalid={!!e.password} />
       </Field>
-      <Button size="lg" arrow disabled={pending}>{pending ? "Creating account..." : "Create Account"}</Button>
+      <Button size="lg" arrow pending={pending}>{pending ? "Creating account..." : "Create Account"}</Button>
     </form>
   );
 }
@@ -64,7 +64,7 @@ export function ForgotPasswordForm() {
       <Field label="Email" error={state.fieldErrors?.email}>
         <TextInput icon={Mail} name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.values?.email} invalid={!!state.fieldErrors?.email} />
       </Field>
-      <Button size="lg" arrow disabled={pending}>{pending ? "Sending..." : "Send Reset Link"}</Button>
+      <Button size="lg" arrow pending={pending}>{pending ? "Sending..." : "Send Reset Link"}</Button>
     </form>
   );
 }
@@ -82,7 +82,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <Field label="Confirm Password" error={e.confirm}>
         <TextInput icon={Lock} name="confirm" type="password" autoComplete="new-password" placeholder="Repeat the password" invalid={!!e.confirm} />
       </Field>
-      <Button size="lg" arrow disabled={pending}>{pending ? "Saving..." : "Set New Password"}</Button>
+      <Button size="lg" arrow pending={pending}>{pending ? "Saving..." : "Set New Password"}</Button>
     </form>
   );
 }
@@ -111,7 +111,7 @@ export function AcceptInviteForm({ token, email, hasAccount, fullName }: { token
       <Field label={hasAccount ? "Your Ituze Password" : "Create Password"} error={e.password}>
         <TextInput icon={Lock} name="password" type="password" autoComplete={hasAccount ? "current-password" : "new-password"} invalid={!!e.password} />
       </Field>
-      <Button size="lg" arrow disabled={pending}>{pending ? "Joining..." : "Join Team"}</Button>
+      <Button size="lg" arrow pending={pending}>{pending ? "Joining..." : "Join Team"}</Button>
     </form>
   );
 }

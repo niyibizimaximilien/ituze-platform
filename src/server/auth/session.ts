@@ -31,7 +31,25 @@ export async function createSession(
  */
 export async function validateSessionToken(db: PrismaClient, token: string) {
   const id = hashToken(token);
-  const session = await db.session.findUnique({ where: { id }, include: { user: true } });
+  // One round trip: the session, its user and the user's active memberships
+  // (with role permissions), so a page can authorise without further queries.
+  const session = await db.session.findUnique({
+    where: { id },
+    include: {
+      user: {
+        include: {
+          memberships: {
+            where: { status: "ACTIVE" },
+            include: {
+              role: { include: { permissions: { select: { permissionKey: true } } } },
+              propertyAccess: { select: { propertyId: true } },
+              organization: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
+  });
   if (!session) return null;
   const now = Date.now();
   if (session.expiresAt.getTime() <= now || !session.user.isActive) {
@@ -41,9 +59,12 @@ export async function validateSessionToken(db: PrismaClient, token: string) {
   let expiresAt = session.expiresAt;
   const needsRenew = expiresAt.getTime() - now < RENEW_WHEN_LEFT_MS;
   const needsTouch = now - session.lastSeenAt.getTime() > TOUCH_EVERY_MS;
-  if (needsRenew || needsTouch) {
-    if (needsRenew) expiresAt = new Date(now + SESSION_TTL_MS);
+  if (needsRenew) {
+    expiresAt = new Date(now + SESSION_TTL_MS);
     await db.session.update({ where: { id }, data: { expiresAt, lastSeenAt: new Date(now) } });
+  } else if (needsTouch) {
+    // Bookkeeping only: don't make the page wait for it.
+    void db.session.update({ where: { id }, data: { lastSeenAt: new Date(now) } }).catch(() => {});
   }
   return { ...session, expiresAt, renewed: needsRenew };
 }
