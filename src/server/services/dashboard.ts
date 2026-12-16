@@ -1,6 +1,6 @@
 import { db } from "../db/client";
 import { assertCan, propertyScope, type ActorContext } from "../auth/context";
-import { addDays, addMonths, kigaliToday, monthRange } from "@/lib/dates";
+import { addDays, kigaliToday, monthRange } from "@/lib/dates";
 
 export type DashboardFilters = { propertyId?: string; month?: Date };
 
@@ -124,10 +124,16 @@ export async function getDashboard(ctx: ActorContext, filters: DashboardFilters 
   };
 }
 
-/** Expected vs collected for the 6 months ending with the selected month. */
+/** Expected vs collected for the 6 Kigali calendar months ending with the selected month. */
 async function incomeTrend(ctx: ActorContext, leaseWhere: object, month?: Date) {
-  const end = monthRange(month).end;
-  const start = monthRange(addMonths(monthRange(month).start, -5)).start;
+  const OFFSET = 2 * 3600_000; // Africa/Kigali, no DST
+  const anchor = new Date((month ?? new Date()).getTime() + OFFSET);
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() - 5 + i, 1));
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() };
+  });
+  const start = new Date(Date.UTC(months[0].y, months[0].m, 1) - OFFSET);
+  const end = new Date(Date.UTC(months[5].y, months[5].m + 1, 1) - OFFSET);
   const [schedules, payments] = await Promise.all([
     db.rentSchedule.findMany({
       where: { organizationId: ctx.organizationId, dueDate: { gte: start, lt: end }, status: { notIn: ["CANCELLED", "WAIVED"] }, lease: leaseWhere },
@@ -138,28 +144,23 @@ async function incomeTrend(ctx: ActorContext, leaseWhere: object, month?: Date) 
       select: { paidAt: true, amount: true },
     }),
   ]);
-  const buckets: { key: string; label: string; expected: number; collected: number }[] = [];
-  for (let i = 0; i < 6; i++) {
-    const m = monthRange(addMonths(monthRange(start).start, i)).start;
-    const local = new Date(m.getTime() + 2 * 3600_000);
-    buckets.push({
-      key: `${local.getUTCFullYear()}-${local.getUTCMonth()}`,
-      label: local.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }),
-      expected: 0,
-      collected: 0,
-    });
-  }
-  const keyOf = (d: Date) => {
-    const l = new Date(d.getTime() + 2 * 3600_000);
+  const buckets = months.map(({ y, m }) => ({
+    key: `${y}-${m}`,
+    label: new Date(Date.UTC(y, m, 1)).toLocaleString("en-GB", { month: "short", timeZone: "UTC" }),
+    expected: 0,
+    collected: 0,
+  }));
+  const idx = new Map(buckets.map((b, i) => [b.key, i]));
+  const keyOf = (d: Date, shift: number) => {
+    const l = new Date(d.getTime() + shift);
     return `${l.getUTCFullYear()}-${l.getUTCMonth()}`;
   };
-  const idx = new Map(buckets.map((b, i) => [b.key, i]));
   for (const s of schedules) {
-    const i = idx.get(keyOf(s.dueDate));
+    const i = idx.get(keyOf(s.dueDate, 0)); // calendar date column
     if (i != null) buckets[i].expected += s.amountDue;
   }
   for (const p of payments) {
-    const i = idx.get(keyOf(p.paidAt));
+    const i = idx.get(keyOf(p.paidAt, OFFSET));
     if (i != null) buckets[i].collected += p.amount;
   }
   return buckets;

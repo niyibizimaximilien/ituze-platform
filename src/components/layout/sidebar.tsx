@@ -49,7 +49,7 @@ export function Sidebar({ allowed, unread, canAddProperty }: { allowed: string[]
           </>
         )}
       </nav>
-      <div className="mt-4 rounded-3xl bg-gradient-to-b from-lavender-300/25 to-lavender-400/15 p-4 text-white">
+      <div className="mt-4 rounded-3xl bg-gradient-to-b [@media(max-height:900px)]:hidden from-lavender-300/25 to-lavender-400/15 p-4 text-white">
         <BuildingsArt />
         <p className="mt-2 text-[15px] font-semibold leading-snug">Manage your properties better</p>
         {canAddProperty && (

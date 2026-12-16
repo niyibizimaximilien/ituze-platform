@@ -66,7 +66,7 @@ async function main() {
   const firstNames = ["Aisha", "Brian", "Grace", "David", "Lilian", "Eric", "Uwase", "Habimana", "Mukamana", "Rugamba", "Niyonsenga", "Jean", "Mutesi", "Kamau", "Alice", "Emmanuel", "Linda", "Kevin", "Sandrine", "Olivier", "Diane", "Yves", "Clarisse", "Patrick", "Aline", "Didier", "Josiane", "Fabrice"];
   const lastNames = ["Mwangi", "Otieno", "Wanjiku", "Uwimana", "Njeri", "Kamau", "Claudine", "Eric", "Ange", "Patrick", "David", "Claude", "Ange", "Njoroge", "Mukeshimana", "Ndayisenga", "Umutoni", "Habineza"];
 
-  let seq = { prp: 0, unt: 0, ten: 0, lse: 0, pay: 0, rcpt: 0, mr: 0, exp: 0 };
+  const seq = { prp: 0, unt: 0, ten: 0, lse: 0, pay: 0, rcpt: 0, mr: 0, exp: 0 };
   const code = (k: keyof typeof seq, prefix: string, pad = 4) => `${prefix}-${String(++seq[k]).padStart(pad, "0")}`;
 
   let nameIdx = 0;

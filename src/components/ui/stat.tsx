@@ -15,8 +15,8 @@ export function StatRow({
         <p className="truncate text-[17px] font-medium text-navy-900">{title}</p>
         {caption && <p className="truncate text-sm text-muted">{caption}</p>}
       </div>
-      <div className={cn("text-right text-lg font-semibold text-navy-900", valueClass)}>{value}</div>
-      {(chevron || href) && <ChevronRight className="size-5 text-subtle" aria-hidden />}
+      <div className={cn("shrink-0 text-right text-lg font-semibold text-navy-900", valueClass)}>{value}</div>
+      {chevron && <ChevronRight className="size-5 text-subtle" aria-hidden />}
     </div>
   );
   return href ? <Link href={href} className="block transition-opacity hover:opacity-90">{body}</Link> : body;

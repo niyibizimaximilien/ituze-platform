@@ -19,8 +19,8 @@ export function IncomeChart({ data }: { data: Point[] }) {
             formatter={(v, name) => [formatRWF(Number(v)), name === "expected" ? "Expected" : "Collected"]}
             contentStyle={{ borderRadius: 16, border: "none", boxShadow: "0 8px 24px -12px rgba(28,33,65,.25)" }}
           />
-          <Bar dataKey="expected" fill="#aea0fd" radius={[6, 6, 0, 0]} maxBarSize={22} />
-          <Bar dataKey="collected" fill="#fd7a80" radius={[6, 6, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="expected" fill="#aea0fd" radius={[6, 6, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+          <Bar dataKey="collected" fill="#fd7a80" radius={[6, 6, 0, 0]} maxBarSize={22} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
