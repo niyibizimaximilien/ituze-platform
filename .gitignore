@@ -42,3 +42,6 @@ next-env.d.ts
 
 !.env.example
 /src/generated
+
+# uploaded files (local storage driver)
+/storage

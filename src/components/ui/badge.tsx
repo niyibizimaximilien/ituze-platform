@@ -28,6 +28,11 @@ export const STATUS_BADGES: Record<string, { label: string; tone: BadgeTone }> =
   RESERVED: { label: "Reserved", tone: "violet" },
   UNDER_MAINTENANCE: { label: "Maintenance", tone: "amber" },
   INACTIVE: { label: "Inactive", tone: "gray" },
+  ARCHIVED: { label: "Archived", tone: "gray" },
+  // tenants
+  PROSPECT: { label: "Prospect", tone: "violet" },
+  FORMER: { label: "Former", tone: "gray" },
+  BLOCKED: { label: "Blocked", tone: "red" },
   // leases
   DRAFT: { label: "Draft", tone: "gray" },
   PENDING_APPROVAL: { label: "Pending Approval", tone: "violet" },

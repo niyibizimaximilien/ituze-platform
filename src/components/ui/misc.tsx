@@ -50,3 +50,23 @@ export function SectionTitle({ title, caption, action, count }: { title: string;
     </div>
   );
 }
+
+/** Green confirmation strip after a save (driven by ?created=1 / ?saved=1). */
+export function Notice({ children, tone = "success" }: { children: React.ReactNode; tone?: "success" | "info" }) {
+  return (
+    <p role="status" className={cn("mb-5 rounded-3xl px-5 py-3.5 text-[15px]", tone === "success" ? "bg-success-50 text-success-700" : "bg-lavender-100 text-navy-900")}>
+      {children}
+    </p>
+  );
+}
+
+/** Search box for desktop list headers (GET form, keeps other filters). */
+export function SearchBox({ q, placeholder, hidden = {} }: { q?: string; placeholder: string; hidden?: Record<string, string | undefined> }) {
+  return (
+    <form method="get" className="flex h-11 w-full max-w-xs items-center gap-2 rounded-full bg-white/80 px-4 shadow-card">
+      {Object.entries(hidden).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
+      <svg viewBox="0 0 24 24" className="size-4 text-navy-700" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input name="q" defaultValue={q} placeholder={placeholder} aria-label="Search" className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />
+    </form>
+  );
+}

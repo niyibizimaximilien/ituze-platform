@@ -75,3 +75,11 @@ docs/                      architecture notes, design coverage
   public REST API can't read Ituze data; the app connects directly to Postgres.
 
 See `docs/ARCHITECTURE.md` and `docs/DESIGN-COVERAGE.md`.
+
+## File storage
+
+Photos are kept private and served through `/files/...` only to signed-in
+members of the same organization. By default they are saved in `./storage`
+on the machine running the app. To use Supabase Storage instead, create a
+private bucket (default name `ituze-files`) and set `SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY` and optionally `STORAGE_BUCKET` in `.env`.
