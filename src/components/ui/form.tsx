@@ -18,11 +18,11 @@ export function Field({ label, error, hint, children, className }: { label: stri
   );
 }
 
-const shell = "flex h-14 items-center gap-3 rounded-2xl bg-field px-4 text-navy-900 ring-coral-400 focus-within:ring-2 lg:h-12";
+export const fieldShell = "flex h-14 items-center gap-3 rounded-2xl bg-field px-4 text-navy-900 ring-coral-400 focus-within:ring-2 lg:h-12";
 
 export function TextInput({ icon: Icon, className, invalid, ...rest }: ComponentProps<"input"> & { icon?: LucideIcon; invalid?: boolean }) {
   return (
-    <span className={cn(shell, invalid && "ring-2 ring-danger-600", className)}>
+    <span className={cn(fieldShell, invalid && "ring-2 ring-danger-600", className)}>
       {Icon && <Icon className="size-5 shrink-0 text-navy-700" strokeWidth={1.75} aria-hidden />}
       <input className="h-full w-full min-w-0 bg-transparent text-[17px] outline-none placeholder:text-muted lg:text-[15px]" aria-invalid={invalid || undefined} {...rest} />
     </span>
@@ -31,7 +31,7 @@ export function TextInput({ icon: Icon, className, invalid, ...rest }: Component
 
 export function SelectInput({ icon: Icon, className, invalid, children, ...rest }: ComponentProps<"select"> & { icon?: LucideIcon; invalid?: boolean }) {
   return (
-    <span className={cn(shell, "relative", invalid && "ring-2 ring-danger-600", className)}>
+    <span className={cn(fieldShell, "relative", invalid && "ring-2 ring-danger-600", className)}>
       {Icon && <Icon className="size-5 shrink-0 text-navy-700" strokeWidth={1.75} aria-hidden />}
       <select className="h-full w-full min-w-0 appearance-none bg-transparent pr-8 text-[17px] outline-none lg:text-[15px]" aria-invalid={invalid || undefined} {...rest}>
         {children}

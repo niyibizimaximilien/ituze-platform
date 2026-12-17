@@ -1,3 +1,4 @@
+import { CopyButton } from "@/components/feedback/copy-button";
 import { Building2, Info, Smartphone } from "lucide-react";
 import { PortalScreen, Panel, Fact } from "@/components/portal/bits";
 import { PayForm } from "@/components/portal/forms";
@@ -26,9 +27,9 @@ export default async function PayPage() {
           <IconTile icon={Smartphone} tone="amber" size="sm" />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-semibold text-navy-900">Mobile Money</p>
-            {payTo.momoCode && <p className="text-muted">MoMo Pay code: <span className="font-semibold text-navy-900">{payTo.momoCode}</span></p>}
+            {payTo.momoCode && <p className="text-muted">MoMo Pay code: <span className="font-semibold text-navy-900">{payTo.momoCode}</span><CopyButton value={payTo.momoCode} hideLabel label="Copy MoMo Pay code" toastTitle="MoMo Pay code copied" className="ml-1.5 inline-flex size-8 items-center justify-center rounded-full align-middle text-navy-700 hover:bg-lavender-200" /></p>}
             {payTo.momoCode && <p className="text-xs text-muted">Dial *182*8*1*{payTo.momoCode}# and follow the steps.</p>}
-            {payTo.momoNumber && <p className="text-muted">Send to: <span className="font-semibold text-navy-900">{formatPhone(payTo.momoNumber)}</span>{payTo.momoName ? ` (${payTo.momoName})` : ""}</p>}
+            {payTo.momoNumber && <p className="text-muted">Send to: <span className="font-semibold text-navy-900">{formatPhone(payTo.momoNumber)}</span>{payTo.momoName ? ` (${payTo.momoName})` : ""}<CopyButton value={payTo.momoNumber} hideLabel label="Copy MoMo number" toastTitle="MoMo number copied" className="ml-1.5 inline-flex size-8 items-center justify-center rounded-full align-middle text-navy-700 hover:bg-lavender-200" /></p>}
           </div>
         </div>
       )}
@@ -38,7 +39,7 @@ export default async function PayPage() {
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-semibold text-navy-900">Bank transfer</p>
             <p className="text-muted">{payTo.bankName}</p>
-            <p className="font-semibold break-all text-navy-900">{payTo.bankAccountNumber}</p>
+            <p className="font-semibold break-all text-navy-900">{payTo.bankAccountNumber}<CopyButton value={payTo.bankAccountNumber!} hideLabel label="Copy account number" toastTitle="Account number copied" className="ml-1.5 inline-flex size-8 items-center justify-center rounded-full align-middle text-navy-700 hover:bg-lavender-200" /></p>
             {payTo.bankAccountName && <p className="text-muted">{payTo.bankAccountName}</p>}
           </div>
         </div>

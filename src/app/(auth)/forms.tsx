@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building2, Lock, Mail, Phone, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, TextInput } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 import { initialFormState } from "@/lib/action-state";
 import { acceptInviteAction, forgotPasswordAction, joinPortalAction, loginAction, registerAction, resetPasswordAction } from "./actions";
 
@@ -19,7 +20,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
         <TextInput icon={Mail} name="email" type="text" inputMode="email" autoComplete="username" placeholder="you@example.com or 078..." defaultValue={state.values?.email} invalid={!!state.fieldErrors?.email} required />
       </Field>
       <Field label="Password" error={state.fieldErrors?.password}>
-        <TextInput icon={Lock} name="password" type="password" autoComplete="current-password" placeholder="Your password" invalid={!!state.fieldErrors?.password} required />
+        <PasswordInput icon={Lock} name="password" autoComplete="current-password" placeholder="Your password" invalid={!!state.fieldErrors?.password} required />
       </Field>
       <div className="text-right">
         <Link href="/forgot-password" className="text-sm font-medium text-coral-500 hover:text-coral-600">Forgot password?</Link>
@@ -48,8 +49,8 @@ export function RegisterForm() {
       <Field label="Phone Number" error={e.phone} hint="Optional">
         <TextInput icon={Phone} name="phone" type="tel" autoComplete="tel" placeholder="+250 788 123 456" defaultValue={v.phone} invalid={!!e.phone} />
       </Field>
-      <Field label="Password" error={e.password} hint="At least 8 characters, with a letter and a number.">
-        <TextInput icon={Lock} name="password" type="password" autoComplete="new-password" placeholder="Create a password" invalid={!!e.password} />
+      <Field label="Password" error={e.password}>
+        <PasswordInput meter icon={Lock} name="password" autoComplete="new-password" placeholder="Create a password" invalid={!!e.password} />
       </Field>
       <Button size="lg" arrow pending={pending}>{pending ? "Creating account..." : "Create Account"}</Button>
     </form>
@@ -76,11 +77,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form action={action} className="space-y-5" noValidate>
       <FormError message={state.error} />
       <input type="hidden" name="token" value={token} />
-      <Field label="New Password" error={e.password} hint="At least 8 characters, with a letter and a number.">
-        <TextInput icon={Lock} name="password" type="password" autoComplete="new-password" placeholder="New password" invalid={!!e.password} />
+      <Field label="New Password" error={e.password}>
+        <PasswordInput meter icon={Lock} name="password" autoComplete="new-password" placeholder="New password" invalid={!!e.password} />
       </Field>
       <Field label="Confirm Password" error={e.confirm}>
-        <TextInput icon={Lock} name="confirm" type="password" autoComplete="new-password" placeholder="Repeat the password" invalid={!!e.confirm} />
+        <PasswordInput matches="password" icon={Lock} name="confirm" autoComplete="new-password" placeholder="Repeat the password" invalid={!!e.confirm} />
       </Field>
       <Button size="lg" arrow pending={pending}>{pending ? "Saving..." : "Set New Password"}</Button>
     </form>
@@ -109,7 +110,7 @@ export function AcceptInviteForm({ token, email, hasAccount, fullName }: { token
         </>
       )}
       <Field label={hasAccount ? "Your Ituze Password" : "Create Password"} error={e.password}>
-        <TextInput icon={Lock} name="password" type="password" autoComplete={hasAccount ? "current-password" : "new-password"} invalid={!!e.password} />
+        <PasswordInput meter={!hasAccount} icon={Lock} name="password" autoComplete={hasAccount ? "current-password" : "new-password"} invalid={!!e.password} />
       </Field>
       <Button size="lg" arrow pending={pending}>{pending ? "Joining..." : "Join Team"}</Button>
     </form>
@@ -127,11 +128,11 @@ export function JoinPortalForm({ token, signInWith }: { token: string; signInWit
       <Field label="You will sign in with" hint="Your property manager set this. Ask them if it needs changing.">
         <TextInput icon={signInWith.includes("@") ? Mail : Phone} value={signInWith} readOnly disabled />
       </Field>
-      <Field label="Choose a Password" error={e.password} hint="At least 8 characters, with a letter and a number.">
-        <TextInput icon={Lock} name="password" type="password" autoComplete="new-password" placeholder="New password" invalid={!!e.password} />
+      <Field label="Choose a Password" error={e.password}>
+        <PasswordInput meter icon={Lock} name="password" autoComplete="new-password" placeholder="New password" invalid={!!e.password} />
       </Field>
       <Field label="Confirm Password" error={e.confirm}>
-        <TextInput icon={Lock} name="confirm" type="password" autoComplete="new-password" placeholder="Repeat the password" invalid={!!e.confirm} />
+        <PasswordInput matches="password" icon={Lock} name="confirm" autoComplete="new-password" placeholder="Repeat the password" invalid={!!e.confirm} />
       </Field>
       <Button size="lg" arrow pending={pending}>{pending ? "Opening your account..." : "Open My Account"}</Button>
     </form>

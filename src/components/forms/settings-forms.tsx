@@ -1,16 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { toast } from "@/lib/toast";
 import { Building2, Hourglass, KeyRound, Landmark, Mail, MapPin, Phone, Smartphone, Store, User } from "lucide-react";
 import { initialFormState, type FormState } from "@/lib/action-state";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, TextArea, TextInput } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 import { AvatarPhotoPicker } from "./photo-picker";
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>;
 
-function Saved({ message }: { message?: string | null }) {
-  return message ? <p className="rounded-2xl bg-success-50 px-4 py-3 text-sm text-success-700" role="status">{message}</p> : null;
+/** Inline confirmation plus a toast, because a long settings page may have scrolled it out of view. */
+function Saved({ state }: { state: FormState }) {
+  const message = state.message;
+  useEffect(() => { if (state.message) toast.success(state.message); }, [state]);
+  return message ? <p className="animate-fade-in rounded-2xl bg-success-50 px-4 py-3 text-sm text-success-700" role="status">{message}</p> : null;
 }
 
 export function ProfileForm({ action, initial, email }: { action: Action; initial: { fullName: string; phone: string; avatarUrl: string | null }; email: string }) {
@@ -18,8 +23,8 @@ export function ProfileForm({ action, initial, email }: { action: Action; initia
   const v = { ...initial, ...state.values };
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-5">
-      <Saved message={state.message} />
+    <form action={formAction} data-unsaved-guard className="space-y-5">
+      <Saved state={state} />
       <FormError message={state.error} />
       <div className="flex justify-center"><AvatarPhotoPicker current={initial.avatarUrl} error={err.photo} size={120} /></div>
       <Field label="Full name" error={err.fullName}><TextInput icon={User} name="fullName" defaultValue={v.fullName} maxLength={120} required invalid={!!err.fullName} /></Field>
@@ -35,11 +40,11 @@ export function PasswordForm({ action }: { action: Action }) {
   const err = state.fieldErrors ?? {};
   return (
     <form action={formAction} className="space-y-4" key={state.message ?? "pw"}>
-      <Saved message={state.message} />
+      <Saved state={state} />
       <FormError message={state.error} />
-      <Field label="Current password" error={err.currentPassword}><TextInput icon={KeyRound} type="password" name="currentPassword" autoComplete="current-password" required invalid={!!err.currentPassword} /></Field>
-      <Field label="New password" error={err.newPassword} hint="At least 8 characters, with a letter and a number."><TextInput icon={KeyRound} type="password" name="newPassword" autoComplete="new-password" required invalid={!!err.newPassword} /></Field>
-      <Field label="Confirm new password" error={err.confirm}><TextInput icon={KeyRound} type="password" name="confirm" autoComplete="new-password" required invalid={!!err.confirm} /></Field>
+      <Field label="Current password" error={err.currentPassword}><PasswordInput icon={KeyRound} name="currentPassword" autoComplete="current-password" required invalid={!!err.currentPassword} /></Field>
+      <Field label="New password" error={err.newPassword}><PasswordInput meter icon={KeyRound} name="newPassword" autoComplete="new-password" required invalid={!!err.newPassword} /></Field>
+      <Field label="Confirm new password" error={err.confirm}><PasswordInput matches="newPassword" icon={KeyRound} name="confirm" autoComplete="new-password" required invalid={!!err.confirm} /></Field>
       <Button pending={pending} variant="navy" className="w-full">Change Password</Button>
     </form>
   );
@@ -50,8 +55,8 @@ export function OrganizationForm({ action, initial, canEdit }: { action: Action;
   const v = { ...initial, ...state.values };
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-5">
-      <Saved message={state.message} />
+    <form action={formAction} data-unsaved-guard className="space-y-5">
+      <Saved state={state} />
       <FormError message={state.error} />
       <fieldset disabled={!canEdit} className="space-y-5">
         <div className="flex items-center gap-4"><AvatarPhotoPicker name="logo" current={initial.logoUrl ?? null} error={err.logo} size={96} /><p className="text-sm text-muted">Logo printed on receipts and reports. JPG, PNG or WebP, up to 5 MB.</p></div>
@@ -75,8 +80,8 @@ export function RentRulesForm({ action, initial, canEdit }: { action: Action; in
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-5">
-      <Saved message={state.message} />
+    <form action={formAction} data-unsaved-guard className="space-y-5">
+      <Saved state={state} />
       <FormError message={state.error} />
       <Field label="Grace days before rent counts as overdue" error={err.gracePeriodDays} hint="Default for new leases. Each lease can still set its own.">
         <TextInput icon={Hourglass} name="gracePeriodDays" inputMode="numeric" defaultValue={state.values?.gracePeriodDays ?? String(initial.gracePeriodDays)} disabled={!canEdit} invalid={!!err.gracePeriodDays} />
@@ -91,8 +96,8 @@ export function PaymentDetailsForm({ action, initial, canEdit }: { action: Actio
   const v = { ...initial, ...state.values };
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-6">
-      <Saved message={state.message} />
+    <form action={formAction} data-unsaved-guard className="space-y-6">
+      <Saved state={state} />
       <FormError message={state.error} />
       <fieldset disabled={!canEdit} className="space-y-6">
         <section>
@@ -123,7 +128,7 @@ export function PreferencesForm({ action, prefs }: { action: Action; prefs: { ty
   const groups = [...new Set(prefs.map((p) => p.group))];
   return (
     <form action={formAction} className="space-y-5">
-      <Saved message={state.message} />
+      <Saved state={state} />
       <div className="grid gap-4 md:grid-cols-2">
         {groups.map((g) => (
           <fieldset key={g} className="rounded-3xl bg-lavender-100/70 p-4">

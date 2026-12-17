@@ -148,7 +148,7 @@ test.describe("HTTP hardening", () => {
     const message = async (email: string) => {
       await page.goto("/login");
       await page.getByLabel("Email or phone").fill(email);
-      await page.getByLabel("Password").fill("wrong-password-1");
+      await page.getByLabel("Password", { exact: true }).fill("wrong-password-1");
       await page.getByRole("button", { name: "Sign In" }).click();
       return page.getByText(/Incorrect|locked/).first().innerText();
     };

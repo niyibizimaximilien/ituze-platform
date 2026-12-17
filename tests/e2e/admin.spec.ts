@@ -47,7 +47,7 @@ test.describe("suspending an organization", () => {
     await owner.getByLabel("Full Name").fill("Breach Owner");
     await owner.getByLabel("Company or Portfolio Name").fill(org);
     await owner.getByLabel("Email").fill(email);
-    await owner.getByLabel("Password").fill("Breach2026!");
+    await owner.getByLabel("Password", { exact: true }).fill("Breach2026!");
     await owner.getByRole("button", { name: "Create Account" }).click();
     await owner.waitForURL(/\/dashboard/);
 
@@ -65,7 +65,7 @@ test.describe("suspending an organization", () => {
     await owner.goto("/dashboard");
     await expect(owner).toHaveURL(/\/login/);
     await owner.getByLabel("Email or phone").fill(email);
-    await owner.getByLabel("Password").fill("Breach2026!");
+    await owner.getByLabel("Password", { exact: true }).fill("Breach2026!");
     await owner.getByRole("button", { name: "Sign In" }).click();
     await expect(owner.getByText(`${org}'s Ituze account has been suspended`)).toBeVisible();
 
@@ -80,7 +80,7 @@ test.describe("suspending an organization", () => {
     await expect(admin.getByText(/is active again/).first()).toBeVisible();
     await owner.goto("/login");
     await owner.getByLabel("Email or phone").fill(email);
-    await owner.getByLabel("Password").fill("Breach2026!");
+    await owner.getByLabel("Password", { exact: true }).fill("Breach2026!");
     await owner.getByRole("button", { name: "Sign In" }).click();
     await owner.waitForURL(/\/dashboard/);
 

@@ -54,7 +54,7 @@ export default async function globalSetup(config: FullConfig) {
       }
     }
     await page.getByLabel("Email or phone").fill(ACCOUNTS[account].email);
-    await page.getByLabel("Password").fill(ACCOUNTS[account].password);
+    await page.getByLabel("Password", { exact: true }).fill(ACCOUNTS[account].password);
     await page.getByRole("button", { name: "Sign In" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30_000, waitUntil: "commit" });
     await context.storageState({ path: stateFile(account) });

@@ -56,8 +56,8 @@ export default async function PaymentDetailsPage({ params, searchParams }: { par
   );
   const notices = (
     <>
-      {sp.recorded && <Notice>{p.status === "COMPLETED" ? `Payment saved and applied to the rent schedule. Receipt ${p.receipt?.number} issued.` : "Payment saved as Pending. A finance manager needs to verify it."}</Notice>}
-      {sp.verified && <Notice>Payment verified and applied. Receipt {p.receipt?.number} issued.</Notice>}
+      {sp.recorded && <Notice celebrate={p.status === "COMPLETED"}>{p.status === "COMPLETED" ? `Payment saved and applied to the rent schedule. Receipt ${p.receipt?.number} issued.` : "Payment saved as Pending. A finance manager needs to verify it."}</Notice>}
+      {sp.verified && <Notice celebrate>Payment verified and applied. Receipt {p.receipt?.number} issued.</Notice>}
       {sp.rejected && <Notice tone="info">Payment rejected.</Notice>}
       {sp.reversed && <Notice tone="info">Payment reversed. The rent it covered is owed again.</Notice>}
     </>

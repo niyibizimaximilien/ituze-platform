@@ -45,7 +45,7 @@ export function LeaseForm({ action, tenants, units, initial = {}, today, canAppr
     if (u) setRent(String(u.rentAmount));
   };
   return (
-    <form action={formAction} className={card}>
+    <form action={formAction} data-unsaved-guard className={card}>
       <FormError message={state.error} />
       <div className="mt-2 space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
         <StackedSelect icon={User} label="Tenant" name="tenantId" defaultValue={v.tenantId ?? ""} error={err.tenantId} required>
@@ -92,7 +92,7 @@ export function RenewForm({ action, initial, startsOn }: { action: Action; initi
   const v = { ...initial, ...state.values };
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className={card}>
+    <form action={formAction} data-unsaved-guard className={card}>
       <FormError message={state.error} />
       <p className="mb-4 rounded-3xl bg-lavender-100/70 px-5 py-4 text-[15px] text-navy-900">The new lease starts on <b>{startsOn}</b>, the day after the current one ends. Payment history stays on the current lease.</p>
       <div className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
@@ -114,7 +114,7 @@ export function LeaseTermsForm({ action, initial }: { action: Action; initial: R
   const v = { ...initial, ...state.values };
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className={card}>
+    <form action={formAction} data-unsaved-guard className={card}>
       <FormError message={state.error} />
       <div className="mt-2 space-y-4 lg:grid lg:grid-cols-3 lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
         <StackedInput icon={ShieldCheck} label="Security Deposit (RWF)" name="depositAmount" inputMode="numeric" defaultValue={v.depositAmount} error={err.depositAmount} />

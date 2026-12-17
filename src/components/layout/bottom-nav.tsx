@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MoreHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { BOTTOM_TABS, NAV } from "./nav";
@@ -14,12 +14,19 @@ export function BottomNav({ allowed }: { allowed: string[] }) {
   const tabs = BOTTOM_TABS.filter((t) => allowed.includes(t.key));
   const tabKeys = new Set(tabs.map((t) => t.key));
   const more = NAV.filter((n) => allowed.includes(n.key) && !tabKeys.has(n.key));
+  // Escape closes the sheet, like any other overlay.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-40 bg-navy-950/40 lg:hidden" onClick={() => setOpen(false)}>
-          <div className="absolute inset-x-3 bottom-24 rounded-[2rem] bg-surface p-4 shadow-card" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 animate-fade-in bg-navy-950/40 lg:hidden" onClick={() => setOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="More modules" className="absolute inset-x-3 bottom-24 animate-slide-up rounded-[2rem] bg-surface p-4 shadow-card" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between px-2">
               <p className="text-lg font-semibold text-navy-900">More</p>
               <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-full p-2 hover:bg-lavender-100"><X className="size-5" /></button>
@@ -54,7 +61,7 @@ export function BottomNav({ allowed }: { allowed: string[] }) {
             );
           })}
           <li>
-            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-16 flex-col items-center gap-1 text-[11px] text-white/75">
+            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-16 flex-col items-center gap-1 text-[11px] text-white/75 transition-transform active:scale-95">
               <span className="inline-flex size-10 items-center justify-center rounded-xl bg-lavender-400 opacity-80"><MoreHorizontal className="size-5" /></span>
               More
             </button>

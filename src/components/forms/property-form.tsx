@@ -25,7 +25,7 @@ export function PropertyForm({
   const v = { ...initial, ...state.values } as Values;
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="lg:grid lg:grid-cols-[minmax(260px,340px)_1fr] lg:gap-8 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
+    <form action={formAction} data-unsaved-guard className="lg:grid lg:grid-cols-[minmax(260px,340px)_1fr] lg:gap-8 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
       <div className="lg:sticky lg:top-6 lg:self-start">
         <CoverPhotoPicker current={photoUrl} title="Upload Property Photo" caption="Add a cover image or property photo" error={err.photo} />
       </div>

@@ -25,7 +25,7 @@ export function ExpenseForm({ action, options, initial = {}, today, submitLabel,
   const units = options.units.filter((u) => u.propertyId === propertyId);
   const repairs = options.repairs.filter((r) => !propertyId || r.propertyId === propertyId);
   return (
-    <form action={formAction} className="space-y-5 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
+    <form action={formAction} data-unsaved-guard className="space-y-5 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
       <FormError message={state.error} />
       <div className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-5 lg:space-y-0">
         <Field label="Description" error={err.title} className="lg:col-span-2"><TextInput icon={FileText} name="title" defaultValue={v.title} placeholder="e.g. Plumbing repair, electricity bill" maxLength={160} invalid={!!err.title} required /></Field>

@@ -28,7 +28,7 @@ export default async function PortalPaymentPage({ params, searchParams }: { para
 
   return (
     <PortalScreen title={formatRWF(p.amount)} mobileTitle="Payment Details" subtitle={`${p.reference} · ${formatDate(p.paidAt)}`} back="/portal/payments">
-      {sp.sent && <Notice>Sent. Your manager will confirm the payment and your receipt will appear here.</Notice>}
+      {sp.sent && <Notice celebrate>Sent. Your manager will confirm the payment and your receipt will appear here.</Notice>}
       <div className="grid gap-4 lg:grid-cols-[1fr_360px] lg:gap-6">
         <div className="space-y-4">
           <div className={`flex items-start gap-3 rounded-3xl p-4 ${state.tone}`}>

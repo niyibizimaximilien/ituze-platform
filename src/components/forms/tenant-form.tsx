@@ -41,7 +41,7 @@ export function TenantForm({
   const showTenancy = mode === "create" && canLease && units;
 
   return (
-    <form action={formAction} className="lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
+    <form action={formAction} data-unsaved-guard className="lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
       <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-10">
         <div className="lg:pt-2">
           <AvatarPhotoPicker current={photoUrl} error={err.photo} />
