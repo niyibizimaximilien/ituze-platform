@@ -27,7 +27,8 @@ Browser ──► proxy.ts (optimistic: no cookie → /login)
   and money received (`Payment`), joined by `PaymentAllocation`. Outstanding
   balance = due obligations minus allocations from `COMPLETED` payments only;
   a submitted payment stays `PENDING` until verified. Reversals and refunds
-  remove allocations and void the receipt; nothing is deleted.
+  give the money back to the rent periods it covered and void the receipt;
+  the payment and its allocations stay on record, and nothing is deleted.
 - **Duplicate payments** are blocked by a unique `(organization, method,
   transactionRef)` and a per-submit `idempotencyKey`.
 - **Maintenance** keeps an assignment history and a status timeline; completed
@@ -43,8 +44,15 @@ be applied with `prisma migrate deploy` using the Supabase connection string.
 Row-level security is enabled on all tables with no policies and the `anon` /
 `authenticated` roles are revoked, so Supabase's auto-generated REST API
 exposes nothing; the app connects as the database owner from the server only.
-File uploads (photos, leases, receipts) will use Supabase Storage via signed
-URLs in Phase 2.
+File uploads (photos, leases, receipts) go to a private Supabase Storage
+bucket and are served only through `/files/...` after a permission check.
+
+## Operations
+
+- `GET /api/health`: database reachable, migrations applied, missing settings (names only).
+- `npm run db:check`: 19 read-only business-rule checks over the data (`src/server/integrity-checks.ts`).
+- `npm run deploy:check`: settings and pending migrations before a deploy.
+- See `docs/TESTING.md` and `docs/DEPLOYMENT.md`.
 
 ## Time zone
 

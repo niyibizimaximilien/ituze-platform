@@ -53,6 +53,16 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 39 | Account settings | **16** | **24** | 5 | ✅ built |
 | 40 | Organization settings | 16 → designed | **24** org card | 5 | ✅ built |
 
+## Phase 6: testing and deployment
+
+Every screen above is opened by the browser tests on a 1440×900 desktop and an
+iPhone 13, for the role that uses it, and must fit the screen with the right
+layout (sidebar on desktop, bottom bar on phone). Screenshots of all of them
+are produced on each run (`test-results/screens/`). Added screens: a branded
+"Page not found" (staff, portal and public versions), used both for missing
+records and for records of another organization. Operations route:
+`/api/health`. See `docs/TESTING.md` and `docs/DEPLOYMENT.md`.
+
 ## Tenant portal routes
 
 No mockup covers the tenant side, so these screens are designed in the same language (navy hero cards, white card rows, coloured bottom tiles) with a full-width desktop layout.

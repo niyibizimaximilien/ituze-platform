@@ -1,0 +1,60 @@
+name: CI
+
+# Every push and pull request: lint, types, unit + integration tests against a
+# real Postgres, production build, then the browser tests (phone + desktop)
+# and the database validation that runs after them.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ituze
+          POSTGRES_PASSWORD: ituze
+          POSTGRES_DB: ituze_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ituze" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://ituze:ituze@localhost:5432/ituze_test
+      E2E_DATABASE_URL: postgresql://ituze:ituze@localhost:5432/ituze_e2e
+      DATABASE_URL: postgresql://ituze:ituze@localhost:5432/ituze_e2e
+      APP_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Create the browser-test database
+        run: PGPASSWORD=ituze psql -h localhost -U ituze -d ituze_test -c "CREATE DATABASE ituze_e2e"
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Unit and integration tests
+        run: npm test
+      - run: npm run build
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (phone + desktop) and database validation
+        run: npm run test:e2e
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
