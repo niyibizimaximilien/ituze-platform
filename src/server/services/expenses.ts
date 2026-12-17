@@ -7,6 +7,8 @@ import { assertCan, can, canSeeProperty, DomainError, NotFoundError, propertySco
 import { toDateOnly } from "../domain/rent";
 import { kigaliToday } from "@/lib/dates";
 import type { PaymentMethod } from "./payments";
+import { notifyPermission, notifyUsers } from "./notifications";
+import { formatRWF } from "@/lib/format";
 
 /** Calendar month [start, next start) as date-only values (Expense.paidAt is a @db.Date). */
 export function monthBounds(d: Date, offset = 0) {
@@ -176,6 +178,7 @@ export async function createExpense(ctx: ActorContext, input: ExpenseInput, rece
     });
     if (receipt) await tx.document.create({ data: receiptDoc(ctx, e.id, e.propertyId, receipt) });
     await audit(tx, ctx, { action: "expense.create", entityType: "Expense", entityId: e.id, after: e });
+    if (!approve) await notifyPermission(tx, ctx, "expenses.approve", { type: "expense_pending", title: `Expense to approve: ${formatRWF(e.amount)}`, body: `${e.code} · ${e.title}`, link: `/expenses/${e.id}`, entityType: "Expense", entityId: e.id }, e.propertyId);
     return e;
   });
 }
@@ -215,6 +218,7 @@ export async function decideExpense(ctx: ActorContext, id: string, decision: "AP
     if (!changed.count) throw new DomainError("Someone else just decided this expense. Reload the page.");
     const after = await tx.expense.findUniqueOrThrow({ where: { id } });
     await audit(tx, ctx, { action: `expense.${decision.toLowerCase()}`, entityType: "Expense", entityId: id, before: { status: e.status }, after: { status: decision, reason: reason ?? null } });
+    if (decision !== "VOID") await notifyUsers(tx, ctx.organizationId, [e.recordedById].filter((x): x is string => !!x), { type: "expense_decided", title: `Expense ${decision === "APPROVED" ? "approved" : "rejected"}: ${e.title}`, body: `${e.code} · ${formatRWF(e.amount)}${reason ? ` · ${reason}` : ""}`, link: `/expenses/${id}`, entityType: "Expense", entityId: id }, ctx.userId);
     return after;
   });
 }

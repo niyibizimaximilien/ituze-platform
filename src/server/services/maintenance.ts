@@ -6,6 +6,8 @@ import { nextCode } from "../sequence";
 import { assertCan, can, canSeeProperty, DomainError, ForbiddenError, NotFoundError, propertyScope, type ActorContext } from "../auth/context";
 import { toDateOnly } from "../domain/rent";
 import { kigaliToday } from "@/lib/dates";
+import { notifyPermission, notifyUsers } from "./notifications";
+import { formatRWF } from "@/lib/format";
 
 type Tx = Prisma.TransactionClient;
 
@@ -130,9 +132,9 @@ export async function listTechnicians(ctx: ActorContext) {
   const rows = await db.membership.findMany({
     where: { organizationId: ctx.organizationId, status: "ACTIVE", role: { permissions: { some: { permissionKey: "maintenance.work" } } } },
     orderBy: { user: { fullName: "asc" } },
-    select: { id: true, title: true, user: { select: { fullName: true, phone: true } }, _count: { select: { maintenanceAssignments: { where: { endedAt: null, request: { status: { in: ["ASSIGNED", "IN_PROGRESS"] } } } } } } },
+    select: { id: true, title: true, userId: true, user: { select: { fullName: true, phone: true } }, _count: { select: { maintenanceAssignments: { where: { endedAt: null, request: { status: { in: ["ASSIGNED", "IN_PROGRESS"] } } } } } } },
   });
-  return rows.map((m) => ({ id: m.id, name: m.user.fullName, title: m.title, phone: m.user.phone, openJobs: m._count.maintenanceAssignments }));
+  return rows.map((m) => ({ id: m.id, userId: m.userId, name: m.user.fullName, title: m.title, phone: m.user.phone, openJobs: m._count.maintenanceAssignments }));
 }
 
 /** Units (with their current tenant) a request can be raised for. */
@@ -179,6 +181,7 @@ export async function createRequest(ctx: ActorContext, input: RequestInput, phot
     await log(tx, ctx, r.id, null, "SUBMITTED", input.description);
     if (photos.length) await tx.document.createMany({ data: photos.map((p) => photoDoc(ctx, r.id, p)) });
     await audit(tx, ctx, { action: "maintenance.create", entityType: "MaintenanceRequest", entityId: r.id, after: { ...r, photos: photos.length } });
+    await notifyPermission(tx, ctx, "maintenance.assign", { type: "maintenance_new", title: `New repair: ${r.title}`, body: `${r.code} · ${input.priority.toLowerCase()} priority`, link: `/maintenance/${r.id}`, entityType: "MaintenanceRequest", entityId: r.id }, r.propertyId);
     return r;
   });
 }
@@ -212,6 +215,7 @@ export async function assignTechnician(ctx: ActorContext, id: string, membership
     const tech = techs.find((t) => t.id === membershipId)!;
     await log(tx, ctx, id, r.status, to, `Assigned to ${tech.name}${note ? `: ${note}` : ""}`);
     await audit(tx, ctx, { action: "maintenance.assign", entityType: "MaintenanceRequest", entityId: id, before: { status: r.status }, after: { status: to, membershipId } });
+    await notifyUsers(tx, ctx.organizationId, [tech.userId], { type: "maintenance_assigned", title: `Job assigned to you: ${r.title}`, body: `${r.code} · ${r.property.name}${r.unit ? ` · ${r.unit.name}` : ""}`, link: `/maintenance/${id}`, entityType: "MaintenanceRequest", entityId: id }, ctx.userId);
     return after;
   });
 }
@@ -267,6 +271,8 @@ export async function updateStatus(
       expenseId = e.id;
     }
     await audit(tx, ctx, { action: "maintenance.status", entityType: "MaintenanceRequest", entityId: id, before: { status: from }, after: { status: input.to, actualCost: input.actualCost ?? null, expenseId } });
+    if (input.to === "COMPLETED") await notifyPermission(tx, ctx, "maintenance.assign", { type: "maintenance_done", title: `Repair completed: ${r.title}`, body: `${r.code}${input.actualCost ? ` · ${formatRWF(input.actualCost)}` : ""}`, link: `/maintenance/${id}`, entityType: "MaintenanceRequest", entityId: id }, r.propertyId);
+    if (expenseId && !can(ctx, "expenses.approve")) await notifyPermission(tx, ctx, "expenses.approve", { type: "expense_pending", title: `Expense to approve: ${formatRWF(input.actualCost!)}`, body: `Repair ${r.code} · ${r.title}`, link: `/expenses/${expenseId}`, entityType: "Expense", entityId: expenseId }, r.propertyId);
     return after;
   });
 }

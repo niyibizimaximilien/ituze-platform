@@ -34,7 +34,7 @@ export async function createLeaseAction(_: FormState, form: FormData): Promise<F
   let id: string;
   try {
     const lease = await createLease(actor, {
-      ...p.data, depositAmount: p.data.depositAmount ?? 0, gracePeriodDays: p.data.gracePeriodDays ?? 5, occupants: p.data.occupants ?? 1,
+      ...p.data, depositAmount: p.data.depositAmount ?? 0, gracePeriodDays: p.data.gracePeriodDays ?? undefined, occupants: p.data.occupants ?? 1,
     });
     id = lease!.id;
   } catch (e) {
