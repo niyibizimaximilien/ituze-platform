@@ -50,7 +50,7 @@ bucket and are served only through `/files/...` after a permission check.
 ## Operations
 
 - `GET /api/health`: database reachable, migrations applied, missing settings (names only).
-- `npm run db:check`: 19 read-only business-rule checks over the data (`src/server/integrity-checks.ts`).
+- `npm run db:check`: 21 read-only business-rule checks over the data (`src/server/integrity-checks.ts`).
 - `npm run deploy:check`: settings and pending migrations before a deploy.
 - See `docs/TESTING.md` and `docs/DEPLOYMENT.md`.
 

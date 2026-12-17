@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "../db/client";
 import { createSession, invalidateSession, SESSION_TTL_MS, validateSessionToken } from "./session";
 import { ForbiddenError, type ActorContext } from "./context";
@@ -94,7 +94,7 @@ export async function requireActor(...anyOf: PermissionKey[]): Promise<ActorCont
   const actor = await getActor();
   if (!actor) {
     const session = await getSession();
-    redirect(session ? "/no-access" : "/login");
+    redirect(!session ? "/login" : session.user.isPlatformAdmin ? "/admin" : "/no-access");
   }
   if (isTenantActor(actor)) redirect("/portal"); // tenants use the portal, never the staff app
   if (anyOf.length && !anyOf.some((p) => actor.permissions.has(p))) redirect("/no-access");
@@ -148,6 +148,47 @@ export async function actorOrThrow(): Promise<ActorContext> {
   if (!actor) throw new ForbiddenError("Your session has ended. Sign in again.");
   if (isTenantActor(actor)) throw new ForbiddenError();
   return actor;
+}
+
+// ───────────── Platform (super admin) ─────────────
+
+/** A platform super admin: above every organization, acting from the /admin console. */
+export type PlatformAdmin = {
+  userId: string;
+  fullName: string;
+  email: string;
+  avatarUrl: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+};
+
+export const getPlatformAdmin = cache(async (): Promise<PlatformAdmin | null> => {
+  const session = await getSession();
+  if (!session?.user.isPlatformAdmin) return null;
+  const meta = await requestMeta();
+  return {
+    userId: session.user.id,
+    fullName: session.user.fullName,
+    email: session.user.email,
+    avatarUrl: session.user.avatarUrl,
+    ipAddress: meta.ipAddress ?? null,
+    userAgent: meta.userAgent ?? null,
+  };
+});
+
+/** For console pages. Anyone else gets the ordinary not-found page, so the console isn't advertised. */
+export async function requirePlatformAdmin(): Promise<PlatformAdmin> {
+  const admin = await getPlatformAdmin();
+  if (admin) return admin;
+  if (!(await getSession())) redirect("/login?next=/admin");
+  notFound();
+}
+
+/** For console server actions. */
+export async function platformAdminOrThrow(): Promise<PlatformAdmin> {
+  const admin = await getPlatformAdmin();
+  if (!admin) throw new ForbiddenError("Only platform admins can do that.");
+  return admin;
 }
 
 export { SESSION_TTL_MS };

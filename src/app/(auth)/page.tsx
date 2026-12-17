@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { BarChart3, Building2, CreditCard, Wrench } from "lucide-react";
 import { HouseMark } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
-import { getActor } from "@/server/auth/current";
+import { getActor, getPlatformAdmin } from "@/server/auth/current";
 
 const FEATURES = [
   { icon: Building2, title: "Properties & units", body: "Every building, unit and occupancy in one place." },
@@ -19,6 +19,7 @@ const FEATURES = [
  * through the S-curve) instead of a phone card in the middle of the screen.
  */
 export default async function WelcomePage() {
+  if (await getPlatformAdmin()) redirect("/admin");
   if (await getActor()) redirect("/dashboard");
   return (
     <>

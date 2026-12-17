@@ -18,7 +18,8 @@ export async function audit(
 ) {
   await db.auditLog.create({
     data: {
-      organizationId: entry.organizationId ?? ctx?.organizationId ?? null,
+      // An explicit null means "no organization" (platform and sign-in events); "" never names one.
+      organizationId: (entry.organizationId !== undefined ? entry.organizationId : ctx?.organizationId) || null,
       actorId: entry.actorId ?? ctx?.userId ?? null,
       action: entry.action,
       entityType: entry.entityType,

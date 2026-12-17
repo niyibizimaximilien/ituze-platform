@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getActor } from "@/server/auth/current";
+import { getActor, getPlatformAdmin } from "@/server/auth/current";
 import { AuthFrame } from "../auth-frame";
 import { LoginForm } from "../forms";
 
 export const metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string }> }) {
+  if (await getPlatformAdmin()) redirect("/admin");
   if (await getActor()) redirect("/dashboard");
   const sp = await searchParams;
   return (

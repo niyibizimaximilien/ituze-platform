@@ -160,7 +160,7 @@ async function findLink(token: string) {
     where: { userId: row.userId },
     select: {
       id: true, fullName: true, organizationId: true, phone: true,
-      organization: { select: { name: true } },
+      organization: { select: { name: true, status: true } },
       user: { select: { email: true, memberships: { select: { id: true, organizationId: true, status: true, role: { select: { key: true } } } } } },
       leases: { orderBy: { startDate: "desc" }, take: 1, select: { unit: { select: { name: true } }, property: { select: { name: true } } } },
     },
@@ -190,6 +190,9 @@ export async function acceptTenantLink(token: string, password: string) {
   const found = await findLink(token);
   if (!found) throw new DomainError("This link is invalid or has expired. Ask your property manager for a new one.");
   const { row, tenant, membership } = found;
+  if (tenant.organization.status !== "ACTIVE") {
+    throw new DomainError(`${tenant.organization.name}'s Ituze account is paused right now, so the tenant portal is closed. Your lease and payment records are safe. Please contact your landlord directly.`);
+  }
   const passwordHash = await hashPassword(password);
   const joined = membership.status === "INVITED";
   await db.$transaction(async (tx) => {

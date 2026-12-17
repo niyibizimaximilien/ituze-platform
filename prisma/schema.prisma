@@ -39,6 +39,12 @@ model Organization {
   // Property-management preferences (default due day, grace days, reminder offsets...)
   settings     Json     @default("{}")
   isSample     Boolean  @default(false) // demo data, never mixed with production orgs
+  // Platform-level standing, set only from the super admin console (/admin).
+  // A suspended organization's staff and tenants can't sign in; its data is kept.
+  status          OrganizationStatus @default(ACTIVE)
+  suspendedAt     DateTime?
+  suspendedReason String? // internal note for platform admins; never shown to the organization
+  suspendedById   String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -79,6 +85,13 @@ model User {
   lastLoginAt     DateTime?
   failedLogins    Int       @default(0)
   lockedUntil     DateTime?
+  // Super admin: runs the platform console. Granted only from the command line
+  // (npm run admin:grant), never from the app, so no one can promote themselves.
+  isPlatformAdmin Boolean   @default(false)
+  // Suspended by a platform admin: can't sign in anywhere until reactivated.
+  suspendedAt     DateTime?
+  suspendedReason String?
+  suspendedById   String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -91,6 +104,11 @@ model User {
   participants      ConversationParticipant[]
   messages          Message[]
   auditLogs         AuditLog[]
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
 }
 
 enum MembershipStatus {
@@ -978,6 +996,8 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([entityType, entityId])
+  // Platform console audit trail: WHERE action IN (platform actions) ORDER BY createdAt
+  @@index([action, createdAt])
   // Foreign-key indexes (Phase 6 performance review)
   @@index([actorId])
 }
