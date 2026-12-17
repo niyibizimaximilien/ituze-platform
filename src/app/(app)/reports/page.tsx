@@ -43,7 +43,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <div className="lg:hidden">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-[26px] font-semibold text-navy-900">{tab === "income" ? "Income" : tab === "expenses" ? "Expenses" : "Financial Summary"}</h2>
+            <h2 className="text-[22px] font-semibold text-navy-900">{tab === "income" ? "Income" : tab === "expenses" ? "Expenses" : "Financial Summary"}</h2>
             <p className="text-muted">{period.label}</p>
           </div>
           {picker("shrink-0 [&_summary>span]:hidden")}

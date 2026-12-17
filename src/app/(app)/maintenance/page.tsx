@@ -49,7 +49,7 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
       <div className="lg:hidden">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-[26px] font-semibold text-navy-900">Maintenance Requests</h2>
+            <h2 className="text-[22px] font-semibold text-navy-900">Maintenance Requests</h2>
             <p className="text-lg text-muted">{phoneRows.length} {phoneRows.length === 1 ? "Request" : "Requests"}</p>
           </div>
           <details className="relative">

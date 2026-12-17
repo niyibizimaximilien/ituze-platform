@@ -51,8 +51,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
       <div className="lg:hidden">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-[26px] font-semibold text-navy-900">Properties Overview</h2>
-            <p className="text-lg text-muted">{rows.length} {rows.length === 1 ? "Property" : "Properties"}</p>
+            <h2 className="text-[22px] font-semibold text-navy-900">Properties Overview</h2>
+            <p className="text-muted">{rows.length} {rows.length === 1 ? "Property" : "Properties"}</p>
           </div>
           <details className="relative">
             <summary className="list-none rounded-full p-2 hover:bg-lavender-100" aria-label="Search properties"><SlidersHorizontal className="size-6 text-navy-900" /></summary>
@@ -63,14 +63,14 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
         </div>
         <div className="mt-6">
           {rows.length === 0 ? empty : (
-            <ul className="space-y-5">
+            <ul className="space-y-3">
               {mobileRows.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/properties/${p.id}`} className="flex items-center gap-4">
-                    <PropertyThumb name={p.name} src={p.coverImageUrl} size={76} />
+                  <Link href={`/properties/${p.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+                    <PropertyThumb name={p.name} src={p.coverImageUrl} size={60} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-lg font-semibold text-navy-900">{p.name}</span>
-                      <span className="flex text-[15px] text-muted"><span className="truncate">{p.sector ?? p.district ?? p.address ?? p.city}</span><span className="shrink-0">&nbsp;· {p.units.total} Units</span></span>
+                      <span className="block truncate text-[16px] font-semibold text-navy-900">{p.name}</span>
+                      <span className="flex text-sm text-muted"><span className="truncate">{p.sector ?? p.district ?? p.address ?? p.city}</span><span className="shrink-0">&nbsp;· {p.units.total} Units</span></span>
                     </span>
                     <RightSide p={p} />
                   </Link>

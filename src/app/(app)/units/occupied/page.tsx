@@ -38,7 +38,7 @@ export default async function OccupiedUnitsPage({ searchParams }: { searchParams
     >
       {/* ── Phone (mockup 8) ── */}
       <div className="lg:hidden">
-        <h2 className="text-[26px] font-semibold text-navy-900">Occupied Units</h2>
+        <h2 className="text-[22px] font-semibold text-navy-900">Occupied Units</h2>
         <p className="text-muted">Total Occupied: {data.occupied} Units</p>
         {data.occupied === 0 ? (
           <EmptyState className="mt-6" icon={Home} title="No occupied units yet" body="When you add a tenant to a unit, it shows here with its rent dates." />
@@ -127,15 +127,15 @@ function Section({ title, count, caption, children }: { title: string; count: nu
         {count > 0 && <span className="inline-flex size-6 items-center justify-center rounded-full bg-coral-500 text-xs text-white">{count}</span>}
       </h3>
       <p className="text-sm text-muted">{caption}</p>
-      <div className="mt-4 space-y-4">{children}</div>
+      <div className="mt-4 space-y-3">{children}</div>
     </section>
   );
 }
 
 function Row({ href, name, photo, unit, line, lineClass, icon }: { href: string; name: string; photo: string | null; unit: string; line: string; lineClass?: string; icon: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-4">
-      <Avatar name={name} src={photo} size={64} />
+    <Link href={href} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+      <Avatar name={name} src={photo} size={52} />
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-semibold text-navy-900">{unit}</span>
         <span className="block truncate text-[15px] text-navy-700">{name}</span>

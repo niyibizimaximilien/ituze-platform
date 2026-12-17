@@ -33,8 +33,8 @@ export function PeriodPicker({ label, fromStr, toStr, tab, range, className }: {
 export function ExportMenu({ fromStr, toStr, fab }: { fromStr: string; toStr: string; fab?: boolean }) {
   const q = (f: string) => `/reports/export?format=${f}&from=${fromStr}&to=${toStr}`;
   return (
-    <details className={fab ? "fixed right-5 bottom-28 z-30 lg:hidden" : "relative"}>
-      <summary className={cn("cursor-pointer list-none", fab ? "inline-flex size-16 items-center justify-center rounded-[1.4rem] bg-coral-500 text-white shadow-fab" : buttonClass("primary", "md"))} aria-label="Export report">
+    <details className={fab ? "fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 lg:hidden" : "relative"}>
+      <summary className={cn("cursor-pointer list-none", fab ? "inline-flex size-14 items-center justify-center rounded-2xl bg-coral-500 text-white shadow-fab" : buttonClass("primary", "md"))} aria-label="Export report">
         <Download className="size-5" />{!fab && <span>Export Report</span>}
       </summary>
       <div className={cn("absolute z-30 w-60 rounded-3xl bg-white p-2 shadow-card", fab ? "right-0 bottom-20" : "right-0 mt-2")}>

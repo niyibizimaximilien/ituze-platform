@@ -77,7 +77,7 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
       subtitle="Set up and track every rentable unit."
       back={property ? `/properties/${property.id}` : "/dashboard"}
       mobileSearch={false}
-      mobileHeaderExtra={<p className="mt-5 flex items-center gap-3 text-[28px] font-semibold"><HouseMark className="size-10 text-coral-500" />Ituze</p>}
+      mobileHeaderExtra={<p className="mt-4 flex items-center gap-2 text-xl font-semibold"><HouseMark className="size-7 text-coral-500" />Ituze</p>}
       actions={canAdd && <ButtonLink href={addHref} icon={<Plus className="size-5" />}>Add Unit</ButtonLink>}
     >
       {sp.added && <Notice>{sp.added === "1" ? "Unit added." : `${sp.added} units added.`}</Notice>}
@@ -86,7 +86,7 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
       <div className="lg:hidden">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-[26px] font-semibold text-navy-900">Rental Units</h2>
+            <h2 className="text-[22px] font-semibold text-navy-900">Rental Units</h2>
             <p className="text-[15px] text-muted">{property ? `${property.name} · ${units.length} units` : "Manage and set up your rental units"}</p>
           </div>
           <details className="relative">
@@ -101,11 +101,11 @@ export default async function UnitsPage({ searchParams }: { searchParams: Promis
         </div>
         <div className="mt-6">
           {units.length === 0 ? empty : (
-            <ul className="space-y-4">
+            <ul className="space-y-3">
               {mobileUnits.map((u) => (
                 <li key={u.id}>
-                  <Link href={`/units/${u.id}`} className="flex items-center gap-4">
-                    <UnitTile seed={u.name + u.property.name} src={u.imageUrl} size={68} />
+                  <Link href={`/units/${u.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+                    <UnitTile seed={u.name + u.property.name} src={u.imageUrl} size={56} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-lg font-semibold text-navy-900">Unit {u.name}</span>
                       <span className="block truncate text-[15px] text-muted">{[u.floor, u.sizeSqm ? `${u.sizeSqm} m²` : null].filter(Boolean).join(" • ") || u.property.name}</span>

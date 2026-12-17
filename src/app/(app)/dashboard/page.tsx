@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  AlertTriangle, Building2, CalendarClock, Coins, Home, Plus, Receipt, SlidersHorizontal, TrendingUp, Users, Wallet, Wrench,
+  AlertTriangle, Building2, CalendarClock, ChevronRight, Coins, Home, Plus, Receipt, SlidersHorizontal, Users, Wrench,
 } from "lucide-react";
 import { Screen } from "@/components/layout/screen";
 import { Avatar } from "@/components/ui/avatar";
@@ -8,7 +8,8 @@ import { StatusBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState, Fab, SeeMore } from "@/components/ui/misc";
-import { StatCard, StatRow } from "@/components/ui/stat";
+import { StatCard } from "@/components/ui/stat";
+import { IconTile, type Tone } from "@/components/ui/icon-tile";
 import { IncomeChart } from "@/components/charts/income-chart";
 import { OccupancyRing } from "@/components/charts/occupancy-ring";
 import { daysBetween, kigaliToday } from "@/lib/dates";
@@ -43,8 +44,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const monthLabel = new Date(data.period.start.getTime() + 3 * 3600_000).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
   const canAdd = actor.permissions.has("properties.manage");
   const today = kigaliToday();
-  const showDetails = sp.details === "1";
-  const query = (extra: Record<string, string>) => new URLSearchParams({ ...(sp.property ? { property: sp.property } : {}), ...(sp.month ? { month: sp.month } : {}), ...extra }).toString();
 
   const isEmpty = t.properties === 0;
 
@@ -66,50 +65,55 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </p>
       )}
 
-      {/* ── Mobile (mockup 3) ── */}
+      {/* ── Mobile (mockup 3, extended with the same insights as desktop) ── */}
       <div className="lg:hidden">
-        <div className="flex items-start justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold text-navy-900">Overview</h2>
-            <p className="text-muted">Your rental portfolio at a glance</p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-muted">Muraho{viewer ? `, ${viewer.fullName.split(" ")[0]}` : ""} 👋</p>
+            <h2 className="truncate text-[22px] font-semibold text-navy-900">Overview · {monthLabel}</h2>
           </div>
-          <details className="relative">
-            <summary className="list-none rounded-full p-2 hover:bg-lavender-100" aria-label="Filter"><SlidersHorizontal className="size-6 text-navy-900" /></summary>
+          <details className="relative shrink-0">
+            <summary className="flex size-11 list-none items-center justify-center rounded-full bg-white/85 shadow-card" aria-label="Filter"><SlidersHorizontal className="size-5 text-navy-900" /></summary>
             <FilterForm properties={properties} sp={sp} className="absolute right-0 z-20 mt-2 w-72 rounded-3xl bg-white p-4 shadow-card" />
           </details>
         </div>
         {isEmpty ? (
           <EmptyState className="mt-6" icon={Building2} title="No properties yet" body="Add a property, then its rental units, to see your portfolio here." action={canAdd && <ButtonLink href="/properties/new" icon={<Plus className="size-5" />}>Add Property</ButtonLink>} />
         ) : (
-          <div className="mt-6 space-y-3">
-            <StatRow icon={Home} tone="violet" title="Total Properties" caption="All managed properties" value={t.properties} href="/properties" />
-            <StatRow icon={Users} tone="green" title="Occupied Units" caption="Units currently rented" value={`${t.occupied} / ${t.units}`} href="/units/occupied" />
-            <StatRow icon={Coins} tone="amber" title="Rent Collected" caption="This month" value={formatRWF(t.collected)} valueClass="text-base" href="/payments" />
-            <StatRow icon={Wrench} tone="coral" title="Pending Issues" caption="Maintenance & requests" value={t.pendingMaintenance} href="/maintenance" />
-            {showDetails && (
-              <>
-                <StatRow icon={Wallet} tone="blue" title="Expected Rent" caption="Due this month" value={formatRWF(t.expectedIncome)} valueClass="text-base" />
-                <StatRow icon={AlertTriangle} tone="coral" title="Outstanding Rent" caption={`${t.tenantsInArrears} tenants behind`} value={formatRWF(t.outstanding)} valueClass="text-base text-danger-600" href="/arrears" />
-                <StatRow icon={Receipt} tone="teal" title="Expenses" caption="Approved this month" value={formatRWF(t.expenses)} valueClass="text-base" href="/expenses" />
-                <StatRow icon={TrendingUp} tone="green" title="Occupancy Rate" caption={`${t.vacant} vacant units`} value={`${t.occupancyRate}%`} />
-                <StatRow icon={Coins} tone="green" title="Collection Rate" caption={insights.collection.lastMonth != null ? `Last month ${insights.collection.lastMonth}%` : "Rent due this month that's paid"} value={insights.collection.thisMonth != null ? `${insights.collection.thisMonth}%` : "—"} />
-                <StatRow icon={Home} tone="coral" title="Vacancy Cost" caption={`${insights.vacancy.units} vacant units / month`} value={formatRWF(insights.vacancy.monthly)} valueClass="text-base text-danger-600" href="/units?status=AVAILABLE" />
-                <div className="space-y-4 pt-3">
-                  <QuickActions perms={actor.permissions} />
-                  <TodoPanel data={insights} canRemind={canRemind} orgName={viewer?.orgName} />
-                  {insights.visible.arrears && <AgeingPanel data={insights} />}
-                  {insights.visible.money && <NetIncomePanel data={insights} monthLabel={monthLabel} className="overflow-x-auto" />}
-                  <RentCalendar data={insights} monthLabel={monthLabel} />
-                </div>
-                <MobileList title="Leases ending soon" empty="No leases end in the next 60 days." items={data.expiringLeases.map((l) => ({ id: l.id, name: l.tenant.fullName, photo: l.tenant.photoUrl, line: `${l.property.name} · Unit ${l.unit.name}`, right: `${daysBetween(today, l.endDate)} days`, href: `/leases/${l.id}` }))} />
-                <MobileList title="Recent payments" empty="No payments recorded yet." items={data.recentPayments.map((p) => ({ id: p.id, name: p.tenant.fullName, photo: p.tenant.photoUrl, line: formatDate(p.paidAt), right: `+${formatRWF(p.amount)}`, href: `/payments/${p.id}` }))} />
-              </>
+          <div className="mt-5 space-y-5">
+            {/* Hero: this month's rent */}
+            <Link href="/payments" className="block overflow-hidden rounded-[1.75rem] bg-linear-to-br from-navy-900 via-navy-800 to-[#3b2f7a] p-5 text-white shadow-card">
+              <p className="flex items-center justify-between text-sm text-lavender-200"><span>Rent collected</span><span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs">{monthLabel}</span></p>
+              <p className="mt-1 text-[30px] leading-tight font-semibold">{formatRWF(t.collected)}</p>
+              <p className="text-sm text-lavender-200">of {formatRWF(t.expectedIncome)} expected</p>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15" aria-hidden><div className="h-full rounded-full bg-coral-400" style={{ width: `${Math.min(100, t.expectedIncome ? Math.round((t.collected / t.expectedIncome) * 100) : 0)}%` }} /></div>
+              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-2xl bg-white/10 px-3 py-2"><p className="text-lavender-200">Outstanding</p><p className="font-semibold">{formatRWF(t.outstanding)}</p></div>
+                <div className="rounded-2xl bg-white/10 px-3 py-2"><p className="text-lavender-200">Collection rate</p><p className="font-semibold">{insights.collection.thisMonth != null ? `${insights.collection.thisMonth}%` : "—"}{insights.collection.lastMonth != null && <span className="ml-1 text-xs font-normal text-lavender-200">vs {insights.collection.lastMonth}%</span>}</p></div>
+              </div>
+            </Link>
+
+            <div className="grid grid-cols-2 gap-3">
+              <MiniTile href="/properties" icon={Home} tone="violet" label="Properties" value={String(t.properties)} caption={`${t.units} units`} />
+              <MiniTile href="/units/occupied" icon={Users} tone="green" label="Occupied" value={`${t.occupied}/${t.units}`} caption={`${t.occupancyRate}% occupancy`} />
+              <MiniTile href="/maintenance" icon={Wrench} tone="coral" label="Pending issues" value={String(t.pendingMaintenance)} caption="Maintenance & requests" />
+              <MiniTile href="/arrears" icon={AlertTriangle} tone="amber" label="Tenants behind" value={String(t.tenantsInArrears)} caption={formatRWF(t.outstanding)} />
+            </div>
+
+            <QuickActions perms={actor.permissions} />
+            <TodoPanel data={insights} canRemind={canRemind} orgName={viewer?.orgName} />
+            {insights.visible.money && (
+              <div className="grid grid-cols-2 gap-3">
+                <MiniTile href="/expenses" icon={Receipt} tone="teal" label="Expenses" value={formatRWF(t.expenses)} caption="Approved this month" />
+                <MiniTile href="/units?status=AVAILABLE" icon={Home} tone="coral" label="Vacancy cost" value={formatRWF(insights.vacancy.monthly)} caption={`${insights.vacancy.units} vacant / month`} />
+              </div>
             )}
-          </div>
-        )}
-        {!isEmpty && (
-          <div className="mt-6">
-            <SeeMore href={`/dashboard?${query(showDetails ? {} : { details: "1" })}`}>{showDetails ? "Show less" : "See details"}</SeeMore>
+            <Card><CardHeader title="Rent Collection" /><IncomeChart data={data.trend} /></Card>
+            {insights.visible.arrears && <AgeingPanel data={insights} />}
+            {insights.visible.money && <NetIncomePanel data={insights} monthLabel={monthLabel} className="overflow-x-auto" />}
+            <RentCalendar data={insights} monthLabel={monthLabel} />
+            <MobileList title="Recent payments" more="/payments" empty="No payments recorded yet." items={data.recentPayments.map((p) => ({ id: p.id, name: p.tenant.fullName, photo: p.tenant.photoUrl, line: `${p.lease.unit.name} · ${formatDate(p.paidAt)}`, right: `+${formatRWF(p.amount)}`, href: `/payments/${p.id}` }))} />
+            <MobileList title="Leases ending soon" more="/leases?tab=expiring" empty="No leases end in the next 60 days." items={data.expiringLeases.map((l) => ({ id: l.id, name: l.tenant.fullName, photo: l.tenant.photoUrl, line: `${l.property.name} · Unit ${l.unit.name}`, right: `${daysBetween(today, l.endDate)} days`, href: `/leases/${l.id}` }))} />
           </div>
         )}
         {canAdd && <Fab href="/properties/new" label="Add property" />}
@@ -291,28 +295,39 @@ function FilterForm({ properties, sp, inline, className }: { properties: { id: s
   );
 }
 
-function MobileList({ title, items, empty }: { title: string; empty: string; items: { id: string; name: string; photo: string | null; line: string; right: string; href: string }[] }) {
+function MobileList({ title, items, empty, more }: { title: string; empty: string; more?: string; items: { id: string; name: string; photo: string | null; line: string; right: string; href: string }[] }) {
   return (
-    <section className="pt-5">
-      <h3 className="mb-3 text-xl font-semibold text-navy-900">{title}</h3>
+    <Card>
+      <CardHeader title={title} action={more && items.length > 0 && <SeeMore href={more}>See all</SeeMore>} />
       {items.length === 0 ? (
         <p className="text-sm text-muted">{empty}</p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-lavender-200">
           {items.map((i) => (
             <li key={i.id}>
-              <Link href={i.href} className="flex items-center gap-3">
-                <Avatar name={i.name} src={i.photo} size={52} />
+              <Link href={i.href} className="flex items-center gap-3 py-2.5">
+                <Avatar name={i.name} src={i.photo} size={42} round />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[17px] font-medium text-navy-900">{i.name}</span>
-                  <span className="block truncate text-sm text-muted">{i.line}</span>
+                  <span className="block truncate font-medium text-navy-900">{i.name}</span>
+                  <span className="block truncate text-xs text-muted">{i.line}</span>
                 </span>
-                <span className="text-sm font-semibold text-navy-900">{i.right}</span>
+                <span className="shrink-0 text-sm font-semibold text-navy-900">{i.right}</span>
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Card>
+  );
+}
+
+function MiniTile({ href, icon, tone, label, value, caption }: { href: string; icon: typeof Home; tone: Tone; label: string; value: string; caption: string }) {
+  return (
+    <Link href={href} className="block rounded-3xl bg-white/85 p-4 shadow-card transition-opacity active:opacity-80">
+      <div className="flex items-center justify-between"><IconTile icon={icon} tone={tone} size="sm" /><ChevronRight className="size-4 text-subtle" /></div>
+      <p className="mt-3 truncate text-sm text-muted">{label}</p>
+      <p className="truncate text-lg leading-tight font-semibold text-navy-900">{value}</p>
+      <p className="truncate text-xs text-muted">{caption}</p>
+    </Link>
   );
 }

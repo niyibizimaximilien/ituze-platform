@@ -11,10 +11,10 @@ type Item = Awaited<ReturnType<typeof listConversations>>[number];
 export function ConversationList({ items, activeId, filtered }: { items: Item[]; activeId?: string; filtered?: boolean }) {
   if (!items.length) return <EmptyState icon={MessageSquare} title={filtered ? "No conversations here" : "No messages yet"} body={filtered ? "Try another filter." : "Start a conversation with a tenant or your team."} />;
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-3 lg:space-y-1.5">
       {items.map((c) => (
         <li key={c.id}>
-          <Link href={`/messages/${c.id}`} className={cn("flex items-center gap-3 rounded-3xl px-3 py-3 transition-colors", c.id === activeId ? "bg-navy-900 text-white" : c.unread ? "bg-lavender-100 hover:bg-lavender-200/70" : "hover:bg-lavender-100/70")}>
+          <Link href={`/messages/${c.id}`} className={cn("flex items-center gap-3 rounded-3xl px-3 py-3 transition-colors", c.id === activeId ? "bg-navy-900 text-white" : c.unread ? "bg-lavender-100 hover:bg-lavender-200/70" : "bg-white/85 shadow-card lg:bg-transparent lg:shadow-none lg:hover:bg-lavender-100/70")}>
             {c.kind === "team" && !c.photo ? (
               <span className={cn("inline-flex size-12 shrink-0 items-center justify-center rounded-full", c.id === activeId ? "bg-white/15" : "bg-lavender-200 text-navy-700")}><Users className="size-5" /></span>
             ) : <Avatar name={c.title} src={c.photo} size={48} round />}

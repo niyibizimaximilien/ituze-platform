@@ -31,16 +31,16 @@ export function Screen({
       {/* Phone header */}
       <div className="lg:hidden">
         <div className="bg-surface">
-          <header className="rounded-bl-[var(--radius-panel)] bg-navy-900 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 text-white">
+          <header className="rounded-bl-[var(--radius-panel-sm)] bg-navy-900 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-6 text-white">
             <div className="flex items-center justify-between">
               {back ? (
-                <Link href={back} aria-label="Back" className="-ml-1 rounded-full p-1.5 hover:bg-white/10"><ChevronLeft className="size-7" /></Link>
+                <Link href={back} aria-label="Back" className="-ml-1 rounded-full p-1.5 hover:bg-white/10"><ChevronLeft className="size-6" /></Link>
               ) : (
-                <Link href="/dashboard" aria-label="Home" className="rounded-full p-1.5 hover:bg-white/10"><Home className="size-6" strokeWidth={1.75} /></Link>
+                <Link href="/dashboard" aria-label="Home" className="rounded-full p-1.5 hover:bg-white/10"><Home className="size-[22px]" strokeWidth={1.75} /></Link>
               )}
-              <h1 className="text-[26px] font-semibold">{mobileTitle ?? title}</h1>
+              <h1 className="min-w-0 truncate px-2 text-[21px] font-semibold">{mobileTitle ?? title}</h1>
               {mobileAction ? mobileAction : mobileSearch ? (
-                <Link href="/search" aria-label="Search" className="rounded-full p-1.5 hover:bg-white/10"><Search className="size-6" strokeWidth={1.75} /></Link>
+                <Link href="/search" aria-label="Search" className="rounded-full p-1.5 hover:bg-white/10"><Search className="size-[22px]" strokeWidth={1.75} /></Link>
               ) : (
                 <span className="size-9" />
               )}
@@ -67,7 +67,7 @@ export function Screen({
 
       {/* Page body, rendered once: the curved light panel on phones, plain on desktop. */}
       <div className="bg-navy-900 lg:bg-transparent">
-        <main className={cn("min-h-[70dvh] rounded-tr-[var(--radius-panel)] bg-surface px-5 pt-8 pb-36 lg:min-h-0 lg:rounded-none lg:bg-transparent lg:px-8 lg:pt-0 lg:pb-10", className)}>{children}</main>
+        <main className={cn("min-h-[70dvh] rounded-tr-[var(--radius-panel-sm)] bg-surface px-4 pt-6 pb-32 lg:min-h-0 lg:rounded-none lg:bg-transparent lg:px-8 lg:pt-0 lg:pb-10", className)}>{children}</main>
       </div>
     </>
   );

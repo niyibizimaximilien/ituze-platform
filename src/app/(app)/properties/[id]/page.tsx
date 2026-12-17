@@ -59,17 +59,17 @@ export default async function PropertyPage({ params, searchParams }: { params: P
       {/* ── Phone (mockup 7) ── */}
       <div className="lg:hidden">
         {notices}
-        <div className="flex items-center gap-4">
-          <PropertyThumb name={p.name} src={p.coverImageUrl} size={118} className="rounded-3xl" />
+        <div className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card">
+          <PropertyThumb name={p.name} src={p.coverImageUrl} size={84} className="rounded-2xl" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-2xl leading-tight font-semibold text-navy-900">{p.name}</h2>
-            <p className="mt-1 text-[15px] text-muted">{p.city ?? p.district ?? "—"} • {stats.units} Units</p>
+            <h2 className="line-clamp-2 text-lg leading-tight font-semibold text-navy-900">{p.name}</h2>
+            <p className="mt-1 truncate text-sm text-muted">{p.city ?? p.district ?? "—"} • {stats.units} Units</p>
           </div>
           {canEdit && (
-            <div className="flex gap-2 self-start pt-6">
-              <Link href={`/properties/${p.id}/edit`} aria-label="Edit property" className="inline-flex size-12 items-center justify-center rounded-2xl bg-lavender-200/70 text-navy-700"><Pencil className="size-5" /></Link>
+            <div className="flex shrink-0 gap-1.5 self-start">
+              <Link href={`/properties/${p.id}/edit`} aria-label="Edit property" className="inline-flex size-10 items-center justify-center rounded-xl bg-lavender-200/70 text-navy-700"><Pencil className="size-5" /></Link>
               <details className="relative">
-                <summary className="inline-flex size-12 list-none items-center justify-center rounded-2xl bg-lavender-200/70 text-navy-900" aria-label="More actions"><EllipsisVertical className="size-5" /></summary>
+                <summary className="inline-flex size-10 list-none items-center justify-center rounded-xl bg-lavender-200/70 text-navy-900" aria-label="More actions"><EllipsisVertical className="size-5" /></summary>
                 <div className="absolute right-0 z-20 mt-2 w-52 rounded-2xl bg-white p-2 shadow-card">
                   {canAddUnit && <Link href={`/units/new?property=${p.id}`} className="block rounded-xl px-3 py-2 text-sm hover:bg-lavender-100">Add unit</Link>}
                   <Link href={`/units?property=${p.id}`} className="block rounded-xl px-3 py-2 text-sm hover:bg-lavender-100">All units</Link>

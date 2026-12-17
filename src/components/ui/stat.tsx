@@ -8,15 +8,16 @@ import { IconTile, type Tone } from "./icon-tile";
 export function StatRow({
   icon, tone, title, caption, value, valueClass, href, chevron,
 }: { icon: LucideIcon; tone: Tone; title: string; caption?: string; value: React.ReactNode; valueClass?: string; href?: string; chevron?: boolean }) {
+  // Label on top, figure underneath: long amounts never squeeze the label onto three lines.
+  const size = valueClass?.replace(/\btext-(xs|sm|base|lg|xl)\b/g, "") ?? "";
   const body = (
-    <div className="flex items-center gap-4 rounded-3xl bg-lavender-100/80 px-4 py-3.5">
-      <IconTile icon={icon} tone={tone} />
+    <div className="flex items-center gap-3.5 rounded-3xl bg-white/85 px-4 py-3.5 shadow-card">
+      <IconTile icon={icon} tone={tone} size="sm" />
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-[17px] leading-snug font-medium text-navy-900">{title}</p>
-        {caption && <p className="truncate text-sm text-muted">{caption}</p>}
+        <p className="truncate text-sm text-muted"><span className="font-medium text-navy-700">{title}</span>{caption && <span> · {caption}</span>}</p>
+        <div className={cn("truncate text-xl leading-tight font-semibold text-navy-900", size)}>{value}</div>
       </div>
-      <div className={cn("shrink-0 text-right text-lg font-semibold text-navy-900", valueClass)}>{value}</div>
-      {chevron && <ChevronRight className="size-5 text-subtle" aria-hidden />}
+      {(chevron || href) && <ChevronRight className="size-5 shrink-0 text-subtle" aria-hidden />}
     </div>
   );
   return href ? <Link href={href} className="block transition-opacity hover:opacity-90">{body}</Link> : body;

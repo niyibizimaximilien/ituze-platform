@@ -167,9 +167,9 @@ export default async function TenantProfilePage({ params, searchParams }: { para
 function ProfileCard({ icon, tone, title, caption, children, className, wrap }: { icon: typeof Wallet; tone: "coral" | "violet" | "amber"; title: string; caption: string; children?: React.ReactNode; className?: string; wrap?: boolean }) {
   return (
     <div className={`flex items-center gap-4 rounded-3xl bg-lavender-100/80 px-4 py-4 ${className ?? ""}`}>
-      <IconTile icon={icon} tone={tone} size="lg" className={wrap ? "self-start" : undefined} />
+      <IconTile icon={icon} tone={tone} className={wrap ? "self-start" : undefined} />
       <div className="min-w-0 flex-1">
-        <p className="text-lg font-semibold text-navy-900">{title}</p>
+        <p className="truncate text-[16px] font-semibold text-navy-900">{title}</p>
         <p className={wrap ? "text-[15px] text-muted" : "truncate text-[15px] text-muted"}>{caption}</p>
       </div>
       {children}

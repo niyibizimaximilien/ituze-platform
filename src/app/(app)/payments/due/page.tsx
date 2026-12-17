@@ -42,7 +42,7 @@ export default async function DuePage({ searchParams }: { searchParams: Promise<
       actions={canRecord && <ButtonLink href="/payments/new" icon={<Plus className="size-5" />}>Record Payment</ButtonLink>}>
       {/* ── Phone ── */}
       <div className="lg:hidden">
-        <h2 className="text-[26px] font-semibold text-navy-900">Rent Due</h2>
+        <h2 className="text-[22px] font-semibold text-navy-900">Rent Due</h2>
         <p className="text-muted">{rows.length} {rows.length === 1 ? "lease" : "leases"} · {formatRWF(total)}</p>
         <div className="mt-4 -mx-1 overflow-x-auto px-1"><PillTabs items={filters} tone="coral" /></div>
         <div className="mt-5">
@@ -50,8 +50,8 @@ export default async function DuePage({ searchParams }: { searchParams: Promise<
             <ul className="space-y-3">
               {rows.map((r) => (
                 <li key={r.lease.id} className="rounded-3xl bg-lavender-100/80 px-3 py-3">
-                  <Link href={canRecord ? `/payments/new?lease=${r.lease.id}` : `/leases/${r.lease.id}`} className="flex items-center gap-4">
-                    <Avatar name={r.lease.tenant.fullName} src={r.lease.tenant.photoUrl} size={56} />
+                  <Link href={canRecord ? `/payments/new?lease=${r.lease.id}` : `/leases/${r.lease.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+                    <Avatar name={r.lease.tenant.fullName} src={r.lease.tenant.photoUrl} size={52} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-lg font-semibold text-navy-900">{r.lease.tenant.fullName}</span>
                       <span className="block truncate text-sm text-muted">Unit {r.lease.unit.name} · {r.lease.property.name}</span>
