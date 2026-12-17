@@ -134,7 +134,7 @@ export async function listRoles(ctx: ActorContext, skipCheck = false) {
 
 export async function getRole(ctx: ActorContext, id: string) {
   assertCan(ctx, "team.view");
-  const r = await db.role.findFirst({ where: { id, organizationId: ctx.organizationId, ...STAFF_ROLE }, include: { permissions: { select: { permissionKey: true } }, _count: { select: { memberships: true, invitations: true } } } });
+  const r = await db.role.findFirst({ where: { id, organizationId: ctx.organizationId, ...STAFF_ROLE }, include: { permissions: { select: { permissionKey: true } }, _count: { select: { memberships: true, invitations: { where: { acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } } } } } } });
   if (!r) throw new NotFoundError("Role not found.");
   return { role: r, granted: new Set(r.permissions.map((p) => p.permissionKey)), locked: r.key === "owner" };
 }
@@ -193,8 +193,9 @@ export async function deleteRole(ctx: ActorContext, id: string) {
   assertCan(ctx, "roles.manage");
   const { role } = await getRole(ctx, id);
   if (role.isSystem) throw new DomainError("Built-in roles can't be deleted.");
-  if (role._count.memberships || role._count.invitations) throw new DomainError("Move everyone off this role (and cancel its invitations) first.");
+  if (role._count.memberships || role._count.invitations) throw new DomainError("Move everyone off this role (and cancel its pending invitations) first.");
   await db.$transaction(async (tx) => {
+    await tx.invitation.deleteMany({ where: { roleId: id } }); // only used, cancelled or expired ones are left
     await tx.role.delete({ where: { id } });
     await audit(tx, ctx, { action: "role.delete", entityType: "Role", entityId: id, before: { name: role.name } });
   });

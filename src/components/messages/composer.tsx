@@ -13,14 +13,12 @@ type Action = (s: FormState, f: FormData) => Promise<FormState>;
 export function Composer({ action }: { action: Action }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const ref = useRef<HTMLFormElement>(null);
-  const [n, setN] = useState(0);
-  useEffect(() => { if (state.message === "sent") { ref.current?.reset(); setN((x) => x + 1); } }, [state]);
+  useEffect(() => { if (state.message === "sent") ref.current?.reset(); }, [state]);
   return (
     <form ref={ref} action={formAction} className="flex items-end gap-2">
       <div className="min-w-0 flex-1">
         <FormError message={state.error} />
         <textarea
-          key={n}
           name="body"
           rows={1}
           required
