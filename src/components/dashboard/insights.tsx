@@ -61,12 +61,14 @@ export function TodoPanel({ data, canRemind, orgName, className }: { data: Insig
           {data.visible.maintenance && urgent.length > 0 && (
             <Group icon={Wrench} tone="text-coral-500" title={`Urgent repairs · ${urgent.length}`} href="/maintenance">
               {urgent.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 py-2.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-navy-900">{r.title}</span>
-                    <span className="block truncate text-xs text-muted">{r.property.name}{r.unit ? ` · ${r.unit.name}` : ""} · reported {formatDate(r.reportedAt)}</span>
-                  </span>
-                  <Badge tone={r.priority === "URGENT" ? "red" : "amber"}>{r.priority === "URGENT" ? "Urgent" : "High"}</Badge>
+                <li key={r.id}>
+                  <Link href={`/maintenance/${r.id}`} className="flex items-center gap-3 py-2.5 hover:opacity-80">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-navy-900">{r.title}</span>
+                      <span className="block truncate text-xs text-muted">{r.property.name}{r.unit ? ` · ${r.unit.name}` : ""} · reported {formatDate(r.reportedAt)}</span>
+                    </span>
+                    <Badge tone={r.priority === "URGENT" ? "red" : "amber"}>{r.priority === "URGENT" ? "Urgent" : "High"}</Badge>
+                  </Link>
                 </li>
               ))}
             </Group>
@@ -94,6 +96,7 @@ export function QuickActions({ perms, className }: { perms: ReadonlySet<string>;
     perms.has("tenants.manage") && { href: "/tenants/new", label: "Add tenant", icon: UserPlus, tone: "bg-[#3d7bff]" },
     perms.has("properties.manage") && { href: "/properties/new", label: "Add property", icon: Building2, tone: "bg-[#7b4dff]" },
     perms.has("units.manage") && { href: "/units/new", label: "Add unit", icon: Home, tone: "bg-coral-500" },
+    perms.has("maintenance.create") && { href: "/maintenance/new", label: "Log repair", icon: Wrench, tone: "bg-[#e0567a]" },
   ].filter(Boolean) as { href: string; label: string; icon: typeof Home; tone: string }[];
   if (!items.length) return null;
   return (
@@ -107,7 +110,6 @@ export function QuickActions({ perms, className }: { perms: ReadonlySet<string>;
           </Link>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted">Log repair joins here when maintenance is built.</p>
     </Card>
   );
 }

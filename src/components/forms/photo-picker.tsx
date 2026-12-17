@@ -81,3 +81,32 @@ function PersonArt() {
     </svg>
   );
 }
+
+/** Several photos at once (repair requests, expense receipts); thumbnails preview before upload. */
+export function MultiPhotoPicker({ name = "photos", max = 4, label = "Add photos", error }: { name?: string; max?: number; label?: string; error?: string }) {
+  const [urls, setUrls] = useState<string[]>([]);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = [...(e.target.files ?? [])];
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    if (files.length > max) { setProblem(`Choose up to ${max} photos.`); e.target.value = ""; return setUrls([]); }
+    if (files.some((f) => f.size > 5 * 1024 * 1024)) { setProblem("Each photo must be 5 MB or smaller."); e.target.value = ""; return setUrls([]); }
+    setProblem(null);
+    setUrls(files.map((f) => URL.createObjectURL(f)));
+  };
+  return (
+    <div>
+      <div className="flex flex-wrap gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {urls.map((u) => <img key={u} src={u} alt="" className="size-20 rounded-2xl object-cover" />)}
+        <label className="inline-flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl bg-field text-xs text-navy-700 ring-coral-400 focus-within:ring-2 hover:bg-lavender-200">
+          <Camera className="size-6" />
+          {urls.length ? "Change" : label}
+          <input type="file" name={name} accept={ACCEPT} multiple onChange={onChange} className="sr-only" />
+        </label>
+      </div>
+      {(problem || error) && <p className="mt-1.5 px-2 text-sm text-danger-600" role="alert">{problem ?? error}</p>}
+    </div>
+  );
+}

@@ -36,15 +36,15 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 24 | Outstanding rent & arrears | designed (15 "Due" tab) | designed | 3 | ✅ built |
 | – | Record payment | **13** | 21 side panel | 3 | ✅ built |
 | – | Transaction history | **12** | 21 table | 3 | ✅ built |
-| 25 | Expense overview | designed | **26** | 4 | ⏳ |
-| 26 | Add expense | designed | designed | 4 | ⏳ |
-| 27 | Expense details | designed | designed | 4 | ⏳ |
-| 28 | Financial reports | **20** | **23** | 4 | ⏳ |
-| 29 | Maintenance overview | **18** | **22** | 4 | ⏳ |
-| 30 | Create maintenance request | designed | designed | 4 | ⏳ |
-| 31 | Maintenance request details | **19** | 22 side panel | 4 | ⏳ |
-| 32 | Assign maintenance task | designed | 22 "Assign Technician" | 4 | ⏳ |
-| 33 | Maintenance history | designed | designed | 4 | ⏳ |
+| 25 | Expense overview | designed | **26** | 4 | ✅ built |
+| 26 | Add expense | designed | designed | 4 | ✅ built |
+| 27 | Expense details | designed | designed | 4 | ✅ built |
+| 28 | Financial reports | **20** | **23** | 4 | ✅ built |
+| 29 | Maintenance overview | **18** | **22** | 4 | ✅ built |
+| 30 | Create maintenance request | designed | designed | 4 | ✅ built |
+| 31 | Maintenance request details | **19** | 22 side panel | 4 | ✅ built |
+| 32 | Assign maintenance task | designed | 22 "Assign Technician" | 4 | ✅ built |
+| 33 | Maintenance history | designed | designed | 4 | ✅ built |
 | 34 | Notifications | designed | designed | 5 | ⏳ |
 | 35 | Tenant messaging | designed | designed (23 "Messages") | 5 | ⏳ |
 | 36 | Team management | designed | **24** team card | 5 | ⏳ |
@@ -52,6 +52,20 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 38 | Roles & permissions | designed | 24 → designed | 5 | ⏳ |
 | 39 | Account settings | **16** | **24** | 5 | ⏳ |
 | 40 | Organization settings | 16 → designed | **24** org card | 5 | ⏳ |
+
+## Phase 4 routes
+
+| Route | Screen | Mockup |
+|---|---|---|
+| `/maintenance` (`?tab=open/progress/done`, `?q=`) | Requests: KPI cards, tabs, table with technician, priority, status | 18, 22 |
+| `/maintenance/new` (`?unit=`, `?property=`) | Log a repair: property, unit, category, priority, estimate, up to 4 photos | designed |
+| `/maintenance/[id]` | Request details: facts, call tenant / technician, Reported → Assigned → Completed tracker, photos, costs booked, full status history, assign / update status | 19, 22 side panel |
+| `/expenses` (`?status=`, `?category=`, `?property=`, `?month=`) | Expenses: this month / year / pending, monthly spending, categories, filtered table | 26 |
+| `/expenses/new` (`?repair=`, `?property=`), `/expenses/[id]`, `/expenses/[id]/edit` | Add, view (receipt photo), approve / reject / void, edit while pending | designed |
+| `/reports` (`?tab=income/expenses/properties`, `?range=` or `?from=&to=`) | Financial reports: KPI cards vs previous period, revenue & expenses, income by property type, property performance, categories, recent expenses | 20, 23 |
+| `/reports/export?format=xlsx|pdf` | Excel workbook (Summary, Monthly, Properties, Categories, Payments, Expenses) or PDF summary for the period | 23 "Export Report" |
+
+Rules: income in reports is completed payments received in the period; expenses are approved expenses paid in the period; pending, rejected and voided expenses never count. Completing a repair can book its cost as an expense once (approved at once for approvers, else pending). Technicians see only the jobs assigned to them, and can start and finish them; only managers approve, reject or reopen. Status changes and expense decisions are guarded so two people acting at once can't both win. The dashboard quick actions include "Log repair".
 
 ## Phase 3 routes
 
