@@ -170,7 +170,7 @@ export default async function LeasesPage({ searchParams }: { searchParams: Promi
             )}
           </Card>
 
-          <div className="grid content-start gap-6 xl:grid-cols-2 2xl:grid-cols-1">
+          <div className="grid content-start items-start gap-6 xl:grid-cols-2 2xl:grid-cols-1">
             <Card>
               <CardHeader title="Leases Expiring Soon" action={renewal.leases.length > 0 && <SeeMore href={href("renewal")}>See All</SeeMore>} />
               {renewal.leases.length === 0 ? <p className="py-4 text-sm text-muted">No lease ends in the next 60 days.</p> : (
