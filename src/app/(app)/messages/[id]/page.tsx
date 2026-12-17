@@ -26,7 +26,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const data = await getConversation(actor, id).catch((e) => (e instanceof NotFoundError ? null : Promise.reject(e)));
   if (!data) notFound();
   const list = await listConversations(actor);
-  const { conversation: c, messages } = data;
+  const { conversation: c, messages, tenantInApp } = data;
   const others = c.participants.filter((p) => p.userId !== actor.userId).map((p) => p.user.fullName);
   const title = c.tenant?.fullName ?? (others.join(", ") || "Just you");
   const subtitle = c.tenant ? [c.tenant.code, c.property?.name, c.subject].filter(Boolean).join(" · ") : [c.subject, "Team conversation"].filter(Boolean).join(" · ");
@@ -63,7 +63,9 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       })}
     </ol>
   );
-  const deliver = c.tenant && lastMine && (
+  const deliver = c.tenant && tenantInApp ? (
+    <p className="flex items-center gap-2 rounded-3xl bg-success-50 px-4 py-3 text-sm text-success-700"><Info className="size-4 shrink-0" />{c.tenant.fullName.split(" ")[0]} reads and answers this in their Ituze tenant account.</p>
+  ) : c.tenant && lastMine && (
     <div className="rounded-3xl bg-lavender-100/80 p-4 text-sm">
       <p className="flex items-start gap-2 text-muted"><Info className="mt-0.5 size-4 shrink-0 text-lavender-600" />{c.tenant.fullName.split(" ")[0]} doesn&apos;t use the app yet. Send your last message to {formatPhone(c.tenant.phone)}:</p>
       <div className="mt-3 flex gap-2">

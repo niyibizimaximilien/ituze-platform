@@ -8,16 +8,28 @@ type AnyDb = PrismaClient | Prisma.TransactionClient;
 
 /** Every kind of in-app alert, with who gets it. Shown on Settings → Notifications. */
 export const NOTIFICATION_TYPES = {
-  payment_pending: { label: "Payments to verify", description: "A payment was recorded and waits for verification.", group: "Payments" },
-  payment_received: { label: "Payments received", description: "A rent payment was completed.", group: "Payments" },
-  lease_pending: { label: "Leases to approve", description: "A new lease waits for approval.", group: "Leases" },
-  maintenance_new: { label: "New repair requests", description: "Someone logged a maintenance request.", group: "Maintenance" },
-  maintenance_assigned: { label: "Jobs assigned to me", description: "A repair was assigned to you.", group: "Maintenance" },
-  maintenance_done: { label: "Repairs completed", description: "A technician finished a repair.", group: "Maintenance" },
-  expense_pending: { label: "Expenses to approve", description: "An expense waits for approval.", group: "Expenses" },
-  expense_decided: { label: "My expenses decided", description: "An expense you recorded was approved or rejected.", group: "Expenses" },
-  team_joined: { label: "Team changes", description: "Someone accepted an invitation and joined.", group: "Team" },
+  payment_pending: { label: "Payments to verify", description: "A payment was recorded and waits for verification.", group: "Payments", audience: "staff" },
+  payment_received: { label: "Payments received", description: "A rent payment was completed.", group: "Payments", audience: "staff" },
+  lease_pending: { label: "Leases to approve", description: "A new lease waits for approval.", group: "Leases", audience: "staff" },
+  maintenance_new: { label: "New repair requests", description: "Someone logged a maintenance request.", group: "Maintenance", audience: "staff" },
+  maintenance_assigned: { label: "Jobs assigned to me", description: "A repair was assigned to you.", group: "Maintenance", audience: "staff" },
+  maintenance_done: { label: "Repairs completed", description: "A technician finished a repair.", group: "Maintenance", audience: "staff" },
+  expense_pending: { label: "Expenses to approve", description: "An expense waits for approval.", group: "Expenses", audience: "staff" },
+  expense_decided: { label: "My expenses decided", description: "An expense you recorded was approved or rejected.", group: "Expenses", audience: "staff" },
+  team_joined: { label: "Team changes", description: "Someone accepted an invitation and joined.", group: "Team", audience: "staff" },
+  tenant_joined: { label: "Tenant accounts", description: "A tenant opened their portal account.", group: "Tenants", audience: "staff" },
+  message_new: { label: "New messages", description: "Someone sent you a message.", group: "Messages", audience: "all" },
+  payment_update: { label: "My payments", description: "A payment you sent was confirmed or turned down.", group: "Payments", audience: "tenant" },
+  repair_update: { label: "My repair requests", description: "A repair you reported moved forward.", group: "Repairs", audience: "tenant" },
 } as const;
+
+function typesFor(ctx: Pick<ActorContext, "roleKey">) {
+  const who = ctx.roleKey === "tenant" ? "tenant" : "staff";
+  return (Object.keys(NOTIFICATION_TYPES) as NotificationType[]).filter((t) => {
+    const a: string = NOTIFICATION_TYPES[t].audience;
+    return a === "all" || a === who;
+  });
+}
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;
 
 export type NotificationInput = { type: NotificationType; title: string; body?: string | null; link?: string | null; entityType?: string; entityId?: string };
@@ -41,7 +53,8 @@ export async function usersWith(tx: AnyDb, organizationId: string, permission: P
   const rows = await tx.membership.findMany({
     where: {
       organizationId, status: "ACTIVE", user: { isActive: true },
-      role: { permissions: { some: { permissionKey: permission } } },
+      // Staff only: tenant portal accounts never receive staff alerts.
+      role: { key: { not: "tenant" }, permissions: { some: { permissionKey: permission } } },
       ...(propertyId ? { OR: [{ allProperties: true }, { propertyAccess: { some: { propertyId } } }] } : {}),
     },
     select: { userId: true },
@@ -82,14 +95,24 @@ export async function markAllRead(ctx: ActorContext) {
 
 export async function getPreferences(ctx: ActorContext) {
   const rows = await db.notificationPreference.findMany({ where: { userId: ctx.userId } });
-  return (Object.keys(NOTIFICATION_TYPES) as NotificationType[]).map((type) => ({ type, ...NOTIFICATION_TYPES[type], inApp: rows.find((r) => r.type === type)?.inApp ?? true }));
+  return typesFor(ctx).map((type) => ({ type, ...NOTIFICATION_TYPES[type], inApp: rows.find((r) => r.type === type)?.inApp ?? true }));
 }
 
 export async function savePreferences(ctx: ActorContext, enabled: Set<string>) {
-  const types = Object.keys(NOTIFICATION_TYPES) as NotificationType[];
+  const types = typesFor(ctx);
   await db.$transaction(types.map((type) => db.notificationPreference.upsert({
     where: { userId_type: { userId: ctx.userId, type } },
     create: { userId: ctx.userId, type, inApp: enabled.has(type) },
     update: { inApp: enabled.has(type) },
   })));
+}
+
+/** Alert a tenant through their portal account, when they have an active one. */
+export async function notifyTenant(tx: AnyDb, organizationId: string, tenantId: string | null | undefined, n: NotificationInput, exceptUserId?: string | null) {
+  if (!tenantId) return 0;
+  const t = await tx.tenant.findFirst({
+    where: { id: tenantId, organizationId, userId: { not: null }, user: { isActive: true, memberships: { some: { organizationId, status: "ACTIVE", role: { key: "tenant" } } } } },
+    select: { userId: true },
+  });
+  return t?.userId ? notifyUsers(tx, organizationId, [t.userId], n, exceptUserId) : 0;
 }

@@ -6,7 +6,7 @@ import { nextCode } from "../sequence";
 import { assertCan, can, canSeeProperty, DomainError, ForbiddenError, NotFoundError, propertyScope, type ActorContext } from "../auth/context";
 import { toDateOnly } from "../domain/rent";
 import { kigaliToday } from "@/lib/dates";
-import { notifyPermission, notifyUsers } from "./notifications";
+import { notifyPermission, notifyTenant, notifyUsers } from "./notifications";
 import { formatRWF } from "@/lib/format";
 
 type Tx = Prisma.TransactionClient;
@@ -130,7 +130,7 @@ export async function getRequest(ctx: ActorContext, id: string) {
 /** Active staff who can work on repairs (their role has maintenance.work). */
 export async function listTechnicians(ctx: ActorContext) {
   const rows = await db.membership.findMany({
-    where: { organizationId: ctx.organizationId, status: "ACTIVE", role: { permissions: { some: { permissionKey: "maintenance.work" } } } },
+    where: { organizationId: ctx.organizationId, status: "ACTIVE", role: { key: { not: "tenant" }, permissions: { some: { permissionKey: "maintenance.work" } } } },
     orderBy: { user: { fullName: "asc" } },
     select: { id: true, title: true, userId: true, user: { select: { fullName: true, phone: true } }, _count: { select: { maintenanceAssignments: { where: { endedAt: null, request: { status: { in: ["ASSIGNED", "IN_PROGRESS"] } } } } } } },
   });
@@ -216,6 +216,7 @@ export async function assignTechnician(ctx: ActorContext, id: string, membership
     await log(tx, ctx, id, r.status, to, `Assigned to ${tech.name}${note ? `: ${note}` : ""}`);
     await audit(tx, ctx, { action: "maintenance.assign", entityType: "MaintenanceRequest", entityId: id, before: { status: r.status }, after: { status: to, membershipId } });
     await notifyUsers(tx, ctx.organizationId, [tech.userId], { type: "maintenance_assigned", title: `Job assigned to you: ${r.title}`, body: `${r.code} · ${r.property.name}${r.unit ? ` · ${r.unit.name}` : ""}`, link: `/maintenance/${id}`, entityType: "MaintenanceRequest", entityId: id }, ctx.userId);
+    await notifyTenant(tx, ctx.organizationId, r.tenantId, { type: "repair_update", title: `A technician is on your repair: ${r.title}`, body: `${r.code} · ${tech.name}`, link: `/portal/repairs/${id}`, entityType: "MaintenanceRequest", entityId: id }, ctx.userId);
     return after;
   });
 }
@@ -271,6 +272,11 @@ export async function updateStatus(
       expenseId = e.id;
     }
     await audit(tx, ctx, { action: "maintenance.status", entityType: "MaintenanceRequest", entityId: id, before: { status: from }, after: { status: input.to, actualCost: input.actualCost ?? null, expenseId } });
+    const tenantNote: Partial<Record<MStatus, string>> = {
+      APPROVED: "Your repair request was approved", IN_PROGRESS: "Work started on your repair", COMPLETED: "Your repair is done",
+      REJECTED: "Your repair request was turned down", SUBMITTED: "Your repair request was reopened",
+    };
+    if (tenantNote[input.to]) await notifyTenant(tx, ctx.organizationId, r.tenantId, { type: "repair_update", title: `${tenantNote[input.to]}: ${r.title}`, body: input.to === "REJECTED" ? input.rejectedReason ?? r.code : r.code, link: `/portal/repairs/${id}`, entityType: "MaintenanceRequest", entityId: id }, ctx.userId);
     if (input.to === "COMPLETED") await notifyPermission(tx, ctx, "maintenance.assign", { type: "maintenance_done", title: `Repair completed: ${r.title}`, body: `${r.code}${input.actualCost ? ` · ${formatRWF(input.actualCost)}` : ""}`, link: `/maintenance/${id}`, entityType: "MaintenanceRequest", entityId: id }, r.propertyId);
     if (expenseId && !can(ctx, "expenses.approve")) await notifyPermission(tx, ctx, "expenses.approve", { type: "expense_pending", title: `Expense to approve: ${formatRWF(input.actualCost!)}`, body: `Repair ${r.code} · ${r.title}`, link: `/expenses/${expenseId}`, entityType: "Expense", entityId: expenseId }, r.propertyId);
     return after;

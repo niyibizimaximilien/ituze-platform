@@ -6,6 +6,7 @@
  *   npm run db:seed
  *
  * Sign in as  demo@ituze.rw / Demo2026!  (owner), or the staff accounts below.
+ * Tenant portal: tenant@demo.ituze.rw / Demo2026!
  */
 import "dotenv/config";
 import { db } from "../src/server/db/client";
@@ -25,6 +26,9 @@ async function main() {
   const old = await db.organization.findMany({ where: { isSample: true }, select: { id: true } });
   for (const o of old) {
     await db.$executeRaw`ALTER TABLE "AuditLog" DISABLE TRIGGER audit_log_no_update`;
+    // Assignments point at memberships and requests, which cascade along different paths.
+    await db.maintenanceAssignment.deleteMany({ where: { request: { organizationId: o.id } } });
+    await db.paymentAllocation.deleteMany({ where: { payment: { organizationId: o.id } } });
     await db.organization.delete({ where: { id: o.id } });
     await db.$executeRaw`ALTER TABLE "AuditLog" ENABLE TRIGGER audit_log_no_update`;
   }
@@ -219,6 +223,17 @@ async function main() {
   // Sequences continue after the seeded codes
   for (const [key, value] of Object.entries({ property: seq.prp, unit: seq.unt, tenant: seq.ten, lease: seq.lse, payment: seq.pay, receipt: seq.rcpt, expense: seq.exp, maintenance: 2841 + issues.length })) {
     await db.sequence.create({ data: { organizationId: org.id, key, value } });
+  }
+
+  // A tenant portal login for one tenant with an active lease.
+  // Prefer someone who still owes this period, so the portal shows a real "rent due" state.
+  const owing = await db.rentSchedule.findFirst({ where: { organizationId: org.id, status: { in: ["DUE", "PARTIAL", "OVERDUE"] }, lease: { status: "ACTIVE" } }, orderBy: { dueDate: "desc" }, select: { lease: { select: { tenantId: true } } } });
+  const portalTenant = await db.tenant.findFirst({ where: owing ? { id: owing.lease.tenantId } : { organizationId: org.id, leases: { some: { status: "ACTIVE" } } }, orderBy: { code: "asc" } });
+  if (portalTenant) {
+    const tUser = await db.user.create({ data: { email: "tenant@demo.ituze.rw", fullName: portalTenant.fullName, phone: portalTenant.phone, passwordHash, emailVerifiedAt: new Date() } });
+    await db.tenant.update({ where: { id: portalTenant.id }, data: { userId: tUser.id, email: "tenant@demo.ituze.rw" } });
+    await db.membership.create({ data: { organizationId: org.id, userId: tUser.id, roleId: roles.tenant, title: "Tenant", allProperties: false } });
+    console.log(`Tenant portal: tenant@demo.ituze.rw / ${PASSWORD} (${portalTenant.fullName})`);
   }
 
   await db.notification.createMany({

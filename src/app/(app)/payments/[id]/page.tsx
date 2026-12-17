@@ -62,6 +62,14 @@ export default async function PaymentDetailsPage({ params, searchParams }: { par
       {sp.reversed && <Notice tone="info">Payment reversed. The rent it covered is owed again.</Notice>}
     </>
   );
+  const proof = p.documents.length > 0 && (
+    <Card>
+      <CardHeader title="Tenant's proof of payment" />
+      <p className="mb-3 text-sm text-muted">Sent by the tenant from their account. Check it against your MoMo or bank statement before verifying.</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {p.documents.map((f) => <a key={f.id} href={`/files/${f.storageKey}`} target="_blank" rel="noreferrer"><img src={`/files/${f.storageKey}`} alt={f.fileName} className="max-h-72 w-full rounded-2xl object-contain bg-lavender-100" /></a>)}
+    </Card>
+  );
   const facts: [typeof Coins, Tone, string, React.ReactNode][] = [
     [Coins, "coral", "Payment Amount", <span key="a" className={`text-xl font-semibold text-navy-900 ${p.status === "REVERSED" ? "line-through" : ""}`}>{formatRWF(p.amount)}</span>],
     [CalendarDays, "violet", "Payment Date", formatDate(p.paidAt)],
@@ -105,7 +113,7 @@ export default async function PaymentDetailsPage({ params, searchParams }: { par
           <Box icon={Coins} tone="coral" title="Outstanding Balance" caption="Due now" value={<span className={`rounded-2xl px-3 py-1.5 text-lg font-semibold ${outstanding ? "bg-coral-100 text-danger-600" : "bg-success-50 text-success-700"}`}>{formatRWF(outstanding)}</span>} />
           <Box icon={NotebookText} tone="amber" title="Notes" caption={p.notes || (p.reversalReason ? `Reason: ${p.reversalReason}` : "No notes.")} />
         </div>
-        <div className="mt-6 space-y-4">{share}{manage}</div>
+        <div className="mt-6 space-y-4">{share}{manage}{proof}</div>
       </div>
 
       {/* ── Desktop ── */}
@@ -161,6 +169,7 @@ export default async function PaymentDetailsPage({ params, searchParams }: { par
         <div className="space-y-4 self-start">
           {share && <Card><CardHeader title="Receipt" />{share}</Card>}
           {manage && <Card><CardHeader title="Verification" />{manage}</Card>}
+          {proof}
         </div>
       </div>
     </Screen>

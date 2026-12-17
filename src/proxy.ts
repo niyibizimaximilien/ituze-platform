@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * off app pages (auth pages themselves send
  * signed-in users on, after checking the session is really valid).
  */
-const PUBLIC_PREFIXES = ["/login", "/register", "/forgot-password", "/reset-password", "/invite", "/verify-email", "/welcome"];
+const PUBLIC_PREFIXES = ["/login", "/register", "/forgot-password", "/reset-password", "/invite", "/join", "/verify-email", "/welcome"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

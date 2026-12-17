@@ -49,6 +49,7 @@ export const STATUS_BADGES: Record<string, { label: string; tone: BadgeTone }> =
   PAID: { label: "Paid", tone: "green" },
   PARTIAL: { label: "Partial", tone: "amber" },
   DUE: { label: "Due", tone: "red" },
+  UPCOMING: { label: "Upcoming", tone: "blue" },
   OVERDUE: { label: "Overdue", tone: "red" },
   FAILED: { label: "Failed", tone: "red" },
   REFUNDED: { label: "Refunded", tone: "blue" },
@@ -56,6 +57,7 @@ export const STATUS_BADGES: Record<string, { label: string; tone: BadgeTone }> =
   CANCELLED: { label: "Cancelled", tone: "gray" },
   // maintenance
   SUBMITTED: { label: "Open", tone: "red" },
+  SUBMITTED_T: { label: "Sent", tone: "amber" }, // a tenant's own request, as the portal shows it
   PENDING_REVIEW: { label: "Pending Review", tone: "amber" },
   APPROVED: { label: "Approved", tone: "green" },
   ASSIGNED: { label: "Assigned", tone: "violet" },

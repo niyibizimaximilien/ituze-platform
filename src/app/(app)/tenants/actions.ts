@@ -8,6 +8,7 @@ import { normalisePhone } from "@/lib/phone";
 import { requireActor } from "@/server/auth/current";
 import { echo, failure, formObject, optDate, optInt, optText, reqDate, reqInt, reqText, zodFieldErrors } from "@/server/action-helpers";
 import { createTenant, updateTenant, type TenantInput } from "@/server/services/tenants";
+import { inviteTenant, revokeTenantAccess } from "@/server/services/tenant-access";
 import { deleteStoredFile, pickedFile, saveImage } from "@/server/storage";
 
 const phone = (msg: string) => z.string().trim().transform((v, ctx) => {
@@ -76,4 +77,29 @@ export async function updateTenantAction(id: string, _: FormState, form: FormDat
   }
   revalidatePath(`/tenants/${id}`);
   redirect(`/tenants/${id}?saved=1`);
+}
+
+export async function inviteTenantAction(tenantId: string, _: FormState, _form: FormData): Promise<FormState> {
+  const actor = await requireActor();
+  try {
+    const r = await inviteTenant(actor, tenantId);
+    revalidatePath(`/tenants/${tenantId}`);
+    return {
+      message: r.resent ? "New sign-in link ready." : r.emailed ? "Account opened and the link was emailed." : "Account opened. Share the link with the tenant.",
+      values: { link: r.link, signInWith: r.signInWith, orgName: r.orgName, emailed: r.emailed ? "1" : "" },
+    };
+  } catch (e) {
+    return failure(e, new FormData());
+  }
+}
+
+export async function revokeTenantAccessAction(tenantId: string): Promise<FormState> {
+  const actor = await requireActor();
+  try {
+    await revokeTenantAccess(actor, tenantId);
+  } catch (e) {
+    return failure(e, new FormData());
+  }
+  revalidatePath(`/tenants/${tenantId}`);
+  return { message: "Portal access closed." };
 }
