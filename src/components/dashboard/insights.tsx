@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Building2, CalendarClock, CheckCircle2, Home, Plus, TrendingDown, TrendingUp, UserPlus, Wrench } from "lucide-react";
+import { AlertTriangle, Building2, CalendarClock, CheckCircle2, FileText, Home, Plus, TrendingDown, TrendingUp, UserPlus, Wallet, Wrench } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -37,16 +37,16 @@ export function TodoPanel({ data, canRemind, orgName, className }: { data: Insig
                     </span>
                   </Link>
                   <span className="text-sm font-semibold text-danger-600">{formatRWF(o.amount)}</span>
-                  {canRemind && <ReminderButtons compact phone={o.tenant.phone} tenantName={o.tenant.fullName} amount={o.amount} unit={o.unit} property={o.property} dueDate={o.oldest} overdue orgName={orgName} />}
+                  {canRemind && <ReminderButtons compact tenantId={o.tenant.id} phone={o.tenant.phone} tenantName={o.tenant.fullName} amount={o.amount} unit={o.unit} property={o.property} dueDate={o.oldest} overdue orgName={orgName} />}
                 </li>
               ))}
             </Group>
           )}
           {ending.length > 0 && (
-            <Group icon={CalendarClock} tone="text-warning-600" title={`Leases ending within 30 days · ${ending.length}`} href="/leases?status=expiring">
+            <Group icon={CalendarClock} tone="text-warning-600" title={`Leases ending within 30 days · ${ending.length}`} href="/leases?tab=expiring">
               {ending.slice(0, 5).map((l) => (
                 <li key={l.id}>
-                  <Link href={`/tenants/${l.tenant.id}`} className="flex items-center gap-3 py-2.5 hover:opacity-80">
+                  <Link href={`/leases/${l.id}`} className="flex items-center gap-3 py-2.5 hover:opacity-80">
                     <Avatar name={l.tenant.fullName} src={l.tenant.photoUrl} size={36} round />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-navy-900">{l.tenant.fullName}</span>
@@ -89,6 +89,8 @@ function Group({ icon: Icon, tone, title, href, children }: { icon: typeof Wrenc
 
 export function QuickActions({ perms, className }: { perms: ReadonlySet<string>; className?: string }) {
   const items = [
+    perms.has("payments.record") && { href: "/payments/new", label: "Record payment", icon: Wallet, tone: "bg-success-600" },
+    perms.has("leases.manage") && { href: "/leases/new", label: "New lease", icon: FileText, tone: "bg-warning-600" },
     perms.has("tenants.manage") && { href: "/tenants/new", label: "Add tenant", icon: UserPlus, tone: "bg-[#3d7bff]" },
     perms.has("properties.manage") && { href: "/properties/new", label: "Add property", icon: Building2, tone: "bg-[#7b4dff]" },
     perms.has("units.manage") && { href: "/units/new", label: "Add unit", icon: Home, tone: "bg-coral-500" },
@@ -105,7 +107,7 @@ export function QuickActions({ perms, className }: { perms: ReadonlySet<string>;
           </Link>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted">Record payment and log repair join here when those modules are built.</p>
+      <p className="mt-3 text-xs text-muted">Log repair joins here when maintenance is built.</p>
     </Card>
   );
 }

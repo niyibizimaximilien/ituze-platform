@@ -38,6 +38,8 @@ export const STATUS_BADGES: Record<string, { label: string; tone: BadgeTone }> =
   PENDING_APPROVAL: { label: "Pending Approval", tone: "violet" },
   ACTIVE: { label: "Active", tone: "green" },
   EXPIRING_SOON: { label: "Expiring Soon", tone: "amber" },
+  RENEWAL_DUE: { label: "Pending Renewal", tone: "violet" },
+  RENEWED_AHEAD: { label: "Renewed", tone: "blue" },
   EXPIRED: { label: "Expired", tone: "red" },
   TERMINATED: { label: "Terminated", tone: "gray" },
   RENEWED: { label: "Renewed", tone: "blue" },

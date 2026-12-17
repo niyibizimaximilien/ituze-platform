@@ -6,6 +6,7 @@ import { assertCan, can, canSeeProperty, DomainError, NotFoundError, type ActorC
 import { buildSchedule, scheduleStatus, addMonthsClamped, toDateOnly } from "../domain/rent";
 import { addDays, daysBetween, kigaliToday } from "@/lib/dates";
 import { balanceDue, nextOpen, OPEN_SCHEDULE } from "./rent-ledger";
+import { syncLeaseStatuses } from "./leases";
 
 export type TenantTab = "all" | "active" | "new";
 export const NEW_TENANT_DAYS = 30;
@@ -38,6 +39,7 @@ export function rentState(rows: { dueDate: Date; amountDue: number; amountPaid: 
 
 export async function listTenants(ctx: ActorContext, opts: { tab?: TenantTab; q?: string } = {}) {
   assertCan(ctx, "tenants.view");
+  await syncLeaseStatuses(ctx.organizationId);
   const today = kigaliToday();
   const since = addDays(today, -NEW_TENANT_DAYS);
   const base = { organizationId: ctx.organizationId, status: { not: "BLOCKED" as const }, ...tenantScope(ctx) };
@@ -54,6 +56,7 @@ export async function listTenants(ctx: ActorContext, opts: { tab?: TenantTab; q?
         id: true, code: true, fullName: true, phone: true, photoUrl: true, status: true, createdAt: true,
         leases: {
           where: { status: "ACTIVE" },
+          orderBy: { startDate: "asc" },
           take: 1,
           select: {
             id: true, rentAmount: true, endDate: true, gracePeriodDays: true,
@@ -116,7 +119,8 @@ export async function getTenant(ctx: ActorContext, id: string) {
     }),
   ]);
   const rows = schedules.map((s) => ({ ...s, graceDays: s.lease.gracePeriodDays }));
-  const activeLease = tenant.leases.find((l) => l.status === "ACTIVE") ?? null;
+  // The running lease; a renewal waiting to start is also ACTIVE but starts later.
+  const activeLease = [...tenant.leases].reverse().find((l) => l.status === "ACTIVE") ?? null;
   const next = nextOpen(rows);
   return {
     tenant: {

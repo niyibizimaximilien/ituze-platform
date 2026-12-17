@@ -25,17 +25,17 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 13 | Tenant management | **6** | designed | 2 | ✅ built |
 | 14 | Add tenant | **1** | designed | 2 | ✅ built |
 | 15 | Tenant profile | **5** | designed | 2 | ✅ built |
-| 16 | Tenant rental account | designed (5 extended) | designed | 3 | ⏳ |
-| 17 | Lease overview | **11** | **25** | 3 | ⏳ |
-| 18 | Create lease | designed | designed | 3 | ⏳ |
-| 19 | Lease details | **17** | designed | 3 | ⏳ |
-| 20 | Edit / renew lease | 17 → form | designed | 3 | ⏳ |
-| 21 | Rent collection | **15** | **21** | 3 | ⏳ |
-| 22 | Payment details | **14** | designed | 3 | ⏳ |
-| 23 | Payment receipt | designed (printable) | designed | 3 | ⏳ |
-| 24 | Outstanding rent & arrears | designed (15 "Due" tab) | designed | 3 | ⏳ |
-| – | Record payment | **13** | 21 side panel | 3 | ⏳ |
-| – | Transaction history | **12** | 21 table | 3 | ⏳ |
+| 16 | Tenant rental account | designed (5 extended) | designed | 3 | ✅ built (tenant profile + /arrears/[tenant]) |
+| 17 | Lease overview | **11** | **25** | 3 | ✅ built |
+| 18 | Create lease | designed | designed | 3 | ✅ built |
+| 19 | Lease details | **17** | designed | 3 | ✅ built |
+| 20 | Edit / renew lease | 17 → form | designed | 3 | ✅ built |
+| 21 | Rent collection | **15** | **21** | 3 | ✅ built |
+| 22 | Payment details | **14** | designed | 3 | ✅ built |
+| 23 | Payment receipt | designed (printable) | designed | 3 | ✅ built |
+| 24 | Outstanding rent & arrears | designed (15 "Due" tab) | designed | 3 | ✅ built |
+| – | Record payment | **13** | 21 side panel | 3 | ✅ built |
+| – | Transaction history | **12** | 21 table | 3 | ✅ built |
 | 25 | Expense overview | designed | **26** | 4 | ⏳ |
 | 26 | Add expense | designed | designed | 4 | ⏳ |
 | 27 | Expense details | designed | designed | 4 | ⏳ |
@@ -52,6 +52,24 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 38 | Roles & permissions | designed | 24 → designed | 5 | ⏳ |
 | 39 | Account settings | **16** | **24** | 5 | ⏳ |
 | 40 | Organization settings | 16 → designed | **24** org card | 5 | ⏳ |
+
+## Phase 3 routes
+
+| Route | Screen | Mockup |
+|---|---|---|
+| `/leases` | Lease overview: tabs All / Active / Expiring Soon / Renewal / Pending / Ended, KPI cards, expiring list | 11, 25 |
+| `/leases/new` (`?tenant=`, `?unit=`) | Create lease (active at once for approvers, else pending + unit reserved) | designed |
+| `/leases/[id]` | Lease details: rent, deposit, dates, renewal status, terms, schedule, payments, approve / terminate | 17 |
+| `/leases/[id]/renew`, `/leases/[id]/edit` | Renew (new lease from old end + 1 day), edit terms | 17 → form |
+| `/payments` | Overview: collected (vs last month), pending, overdue, month due, recent, Collect Rent panel | 15, 21 |
+| `/payments/new` (`?lease=`) | Record payment: tenant → unit → billing period, MoMo/bank transaction ID required | 13 |
+| `/payments/[id]` | Payment details, allocations, verify / reject / reverse, Send Receipt (WhatsApp / SMS / print) | 14 |
+| `/receipts/[id]` | Printable receipt (outside the app shell) | designed |
+| `/payments/history`, `/payments/export` | Transaction history grouped Today / This Week / Earlier, filters, CSV | 12 |
+| `/payments/due` | Rent due this week / 30 days / overdue with reminders | 15 "Due" |
+| `/arrears`, `/arrears/[tenantId]` | Arrears by tenant, ageing 0–30 / 31–60 / 60+, follow-up log, promises to pay | designed |
+
+Rules: payments are allocated to rent periods inside one transaction with the rows locked; a payment larger than the lease still owes is refused; a transaction ID can be recorded once per method; a repeated submit returns the first payment. Reversal restores the rent owed and voids the receipt but keeps the record. Every reminder press is logged as a follow-up. A renewed lease stays Active until its end date, then closes as Renewed.
 
 ## Phase 2 routes
 

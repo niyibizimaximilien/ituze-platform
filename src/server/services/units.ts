@@ -5,6 +5,7 @@ import { nextCode } from "../sequence";
 import { assertCan, canSeeProperty, DomainError, NotFoundError, propertyScope, type ActorContext } from "../auth/context";
 import { addDays, kigaliToday } from "@/lib/dates";
 import { balanceDue, liveStatus, OPEN_SCHEDULE } from "./rent-ledger";
+import { syncLeaseStatuses } from "./leases";
 
 export const MANUAL_UNIT_STATUSES = ["AVAILABLE", "RESERVED", "UNDER_MAINTENANCE", "INACTIVE"] as const;
 export type ManualUnitStatus = (typeof MANUAL_UNIT_STATUSES)[number];
@@ -17,6 +18,7 @@ export function isUnitStatus(s: string | undefined): s is UnitStatusValue {
 
 export async function listUnits(ctx: ActorContext, opts: { propertyId?: string; status?: UnitStatusValue; q?: string } = {}) {
   assertCan(ctx, "units.view");
+  await syncLeaseStatuses(ctx.organizationId);
   if (opts.propertyId && !canSeeProperty(ctx, opts.propertyId)) throw new NotFoundError("Property not found.");
   const base = {
     organizationId: ctx.organizationId,
@@ -35,7 +37,7 @@ export async function listUnits(ctx: ActorContext, opts: { propertyId?: string; 
       select: {
         id: true, code: true, name: true, floor: true, sizeSqm: true, bedrooms: true, bathrooms: true, unitType: true, rentAmount: true, status: true, imageUrl: true,
         property: { select: { id: true, name: true } },
-        leases: { where: { status: "ACTIVE" }, take: 1, select: { id: true, endDate: true, tenant: { select: { id: true, fullName: true, photoUrl: true } } } },
+        leases: { where: { status: "ACTIVE" }, orderBy: { startDate: "asc" }, take: 1, select: { id: true, endDate: true, tenant: { select: { id: true, fullName: true, photoUrl: true } } } },
       },
     }),
     db.unit.groupBy({ by: ["status"], where: base, _count: true }),
