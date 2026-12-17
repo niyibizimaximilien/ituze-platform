@@ -10,7 +10,7 @@ on every pull request (`.github/workflows/ci.yml`).
 | Unit | `npm test` (tests/unit) | Rent schedules, allocation, status rules, permissions, email/storage/deploy settings |
 | Integration | `npm test` (tests/integration) | Every service against a real Postgres: business rules, permissions, organization isolation, database constraints, database validation |
 | Browser (end to end) | `npm run test:e2e` | The built app in Chromium on a desktop (1440×900) and a phone (iPhone 13): every screen, security, a full user journey, load times |
-| Database validation | `npm run db:check` | 19 read-only rules over the live data (runs after every browser test run too) |
+| Database validation | `npm run db:check` | 21 read-only rules over the live data (runs after every browser test run too) |
 | Deployment settings | `npm run deploy:check` | Required settings present, all migrations applied |
 
 `npm run test:all` runs everything in order.
@@ -119,7 +119,7 @@ show the bottom bar.
 
 ## Database validation
 
-`src/server/integrity-checks.ts` holds 19 read-only rules. Each returns the
+`src/server/integrity-checks.ts` holds 21 read-only rules. Each returns the
 rows that break it:
 
 - nothing points across organizations (leases, units, payments, expenses, repairs, roles)
@@ -142,7 +142,7 @@ The integration test `db-validation.test.ts` builds two busy organizations
 move-outs, repairs with expenses), checks they pass, and then breaks the data
 on purpose to prove each kind of rule catches it. The browser run checks the
 database again at the end. On 17 Dec 2026 the live Supabase database passed
-all 19 rules.
+all 21 rules.
 
 ## Adding tests
 

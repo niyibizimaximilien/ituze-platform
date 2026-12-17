@@ -13,6 +13,7 @@ export const ACCOUNTS = {
   technician: { email: "patrick@demo.ituze.rw", password: "Demo2026!" },
   tenant: { email: "tenant@demo.ituze.rw", password: "Demo2026!" },
   rival: { email: "rival@e2e.ituze.rw", password: "Rival2026!" },
+  admin: { email: "admin@e2e.ituze.rw", password: "Console2026!" },
 } as const;
 export type Account = keyof typeof ACCOUNTS;
 export const stateFile = (a: Account) => `tests/e2e/.auth/${a}.json`;

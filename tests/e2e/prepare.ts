@@ -9,7 +9,8 @@
 import "dotenv/config";
 import { writeFileSync } from "node:fs";
 import { db } from "../../src/server/db/client";
-import { buildActorContext, registerOwner } from "../../src/server/services/auth";
+import { buildActorContext, registerOwner, resetPassword } from "../../src/server/services/auth";
+import { grantPlatformAdmin } from "../../src/server/services/platform-admins";
 import { createProperty } from "../../src/server/services/properties";
 import { createUnits } from "../../src/server/services/units";
 import { createTenant } from "../../src/server/services/tenants";
@@ -21,6 +22,13 @@ import { startConversation } from "../../src/server/services/messages";
 import { kigaliToday } from "../../src/lib/dates";
 
 export const RIVAL = { email: "rival@e2e.ituze.rw", password: "Rival2026!" };
+export const PLATFORM_ADMIN = { email: "admin@e2e.ituze.rw", password: "Console2026!" };
+
+/** A platform super admin, made the way a real one is: granted, then chooses a password through the one-time link. */
+async function platformAdmin() {
+  const { setupToken } = await grantPlatformAdmin(PLATFORM_ADMIN.email, "Platform Admin");
+  await resetPassword(setupToken!, PLATFORM_ADMIN.password);
+}
 
 async function rivalOrganization() {
   const { user, organization } = await registerOwner({ fullName: "Rival Owner", email: RIVAL.email, password: RIVAL.password, organizationName: "Rival Estates" });
@@ -87,6 +95,7 @@ async function sampleOrganization() {
 async function main() {
   const rival = await rivalOrganization();
   const sample = await sampleOrganization();
+  await platformAdmin();
   writeFileSync(new URL("./.fixtures.json", import.meta.url), JSON.stringify({ sample, rival }, null, 2));
   console.log("e2e fixtures ready");
 }

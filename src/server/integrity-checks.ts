@@ -139,4 +139,18 @@ export const INTEGRITY_CHECKS: IntegrityCheck[] = [
           WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname <> '_prisma_migrations' AND NOT c.relrowsecurity
             AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon')`,
   },
+  {
+    key: "suspended_still_signed_in",
+    severity: "error",
+    description: "A suspended organization or person still has a live session (suspending should have signed them out)",
+    sql: `SELECT 'organization' AS kind, s."organizationId" AS id FROM "Session" s JOIN "Organization" o ON o.id = s."organizationId"
+            WHERE o.status = 'SUSPENDED' AND s."expiresAt" > now()
+          UNION ALL SELECT 'user', s."userId" FROM "Session" s JOIN "User" u ON u.id = s."userId" WHERE u."suspendedAt" IS NOT NULL AND s."expiresAt" > now()`,
+  },
+  {
+    key: "suspended_platform_admin",
+    severity: "warning",
+    description: "A platform admin account is suspended (revoke admin rights with npm run admin:revoke, or reactivate it)",
+    sql: `SELECT id, email FROM "User" WHERE "isPlatformAdmin" AND "suspendedAt" IS NOT NULL`,
+  },
 ];

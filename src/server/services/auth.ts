@@ -74,8 +74,10 @@ async function findLoginUser(identifier: string) {
 }
 
 export type LoginResult =
-  | { ok: true; userId: string; organizationId: string | null; isTenant: boolean }
-  | { ok: false; reason: "invalid" | "locked" | "inactive" };
+  | { ok: true; userId: string; organizationId: string | null; isTenant: boolean; isPlatformAdmin: boolean }
+  | { ok: false; reason: "invalid" | "locked" | "inactive" | "suspended" }
+  /** Every organization this person belongs to is suspended by the platform. */
+  | { ok: false; reason: "org_suspended"; organizationName: string; isTenant: boolean };
 
 export async function authenticate(
   emailInput: string,
@@ -104,13 +106,24 @@ export async function authenticate(
     await audit(db, null, { actorId: user.id, action: lock ? "auth.locked" : "auth.login_failed", ...meta });
     return { ok: false, reason: lock ? "locked" : "invalid" };
   }
+  // Account standing is only revealed to someone who knows the password.
   if (!user.isActive) return { ok: false, reason: "inactive" };
+  if (user.suspendedAt) {
+    await audit(db, { organizationId: "", userId: user.id, ...meta }, { organizationId: null, action: "auth.login_blocked", after: { why: "user_suspended" } });
+    return { ok: false, reason: "suspended" };
+  }
 
-  const membership = await db.membership.findFirst({
+  const memberships = await db.membership.findMany({
     where: { userId: user.id, status: "ACTIVE" },
     orderBy: { createdAt: "asc" },
-    select: { organizationId: true, role: { select: { key: true } } },
+    select: { organizationId: true, role: { select: { key: true } }, organization: { select: { name: true, status: true } } },
   });
+  const membership = memberships.find((m) => m.organization.status === "ACTIVE") ?? null;
+  if (!membership && memberships.length > 0 && !user.isPlatformAdmin) {
+    const blocked = memberships[0];
+    await audit(db, { organizationId: blocked.organizationId, userId: user.id, ...meta }, { action: "auth.login_blocked", after: { why: "organization_suspended" } });
+    return { ok: false, reason: "org_suspended", organizationName: blocked.organization.name, isTenant: blocked.role.key === "tenant" };
+  }
   await db.user.update({
     where: { id: user.id },
     data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() },
@@ -119,7 +132,13 @@ export async function authenticate(
     organizationId: membership?.organizationId ?? null,
     action: "auth.login",
   });
-  return { ok: true, userId: user.id, organizationId: membership?.organizationId ?? null, isTenant: membership?.role.key === "tenant" };
+  return {
+    ok: true,
+    userId: user.id,
+    organizationId: membership?.organizationId ?? null,
+    isTenant: membership?.role.key === "tenant",
+    isPlatformAdmin: user.isPlatformAdmin,
+  };
 }
 
 /** Load everything a request needs to authorise actions for this user in this organization. */
@@ -133,9 +152,12 @@ export async function buildActorContext(
     include: {
       role: { include: { permissions: true } },
       propertyAccess: { select: { propertyId: true } },
+      organization: { select: { status: true } },
+      user: { select: { suspendedAt: true } },
     },
   });
   if (!membership || membership.status !== "ACTIVE") return null;
+  if (membership.organization.status !== "ACTIVE" || membership.user.suspendedAt) return null;
   const permissions = new Set<PermissionKey>(
     membership.role.permissions.map((p) => p.permissionKey).filter(isPermissionKey),
   );
@@ -273,9 +295,11 @@ export async function inviteMember(
 export async function getInvitation(token: string) {
   const inv = await db.invitation.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { organization: { select: { name: true } }, role: { select: { name: true } } },
+    include: { organization: { select: { name: true, status: true } }, role: { select: { name: true } } },
   });
   if (!inv || inv.acceptedAt || inv.revokedAt || inv.expiresAt <= new Date()) return null;
+  // A suspended organization can't take on new people until the platform reactivates it.
+  if (inv.organization.status !== "ACTIVE") return null;
   const existingUser = await db.user.findUnique({ where: { email: inv.email }, select: { id: true } });
   return { ...inv, hasAccount: !!existingUser };
 }

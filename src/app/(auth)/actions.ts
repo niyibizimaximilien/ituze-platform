@@ -38,18 +38,35 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: values(form, "email") };
   const result = await authenticate(parsed.data.email, parsed.data.password);
-  if (!result.ok) {
-    const error =
-      result.reason === "locked" ? "Too many attempts. Your account is locked for 15 minutes."
-      : result.reason === "inactive" ? "This account has been deactivated. Contact your administrator."
-      : "Incorrect email, phone or password.";
-    return { error, values: values(form, "email") };
-  }
+  if (!result.ok) return { error: loginError(result), values: values(form, "email") };
   await startSession(result.userId, result.organizationId);
-  if (!result.organizationId) redirect("/no-access");
   const next = safeNext(form.get("next"));
+  // Platform admins land on the console unless they were sent somewhere specific.
+  if (result.isPlatformAdmin && (!result.organizationId || next === "/dashboard" || next.startsWith("/admin"))) {
+    redirect(next.startsWith("/admin") ? next : "/admin");
+  }
+  if (!result.organizationId) redirect("/no-access");
   // Tenants go to their portal unless they were sent to sign in from a portal page or a receipt.
   redirect(result.isTenant && !next.startsWith("/portal") && !next.startsWith("/receipts") ? "/portal" : next);
+}
+
+function support() {
+  const email = process.env.SUPPORT_EMAIL?.trim();
+  return email ? `Ituze support (${email})` : "Ituze support";
+}
+
+/** What a refused sign-in tells the person. Plain and specific, with the next step. */
+function loginError(result: Extract<Awaited<ReturnType<typeof authenticate>>, { ok: false }>): string {
+  switch (result.reason) {
+    case "locked": return "Too many attempts. Your account is locked for 15 minutes.";
+    case "inactive": return "This account has been deactivated. Contact your administrator.";
+    case "suspended": return `Your Ituze account has been suspended, so you can't sign in right now. Contact ${support()} to restore access.`;
+    case "org_suspended":
+      return result.isTenant
+        ? `${result.organizationName}'s Ituze account is paused right now, so the tenant portal is closed. Your lease and payment records are safe. Please pay and contact your landlord directly until it reopens.`
+        : `${result.organizationName}'s Ituze account has been suspended, so its team can't sign in right now. The account owner should contact ${support()} to restore access.`;
+    default: return "Incorrect email, phone or password.";
+  }
 }
 
 const registerSchema = z.object({

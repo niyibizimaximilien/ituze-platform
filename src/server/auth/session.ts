@@ -26,7 +26,7 @@ export async function createSession(
 
 /**
  * Returns the live session for a cookie token, or null. Expired sessions and
- * sessions of deactivated users are deleted. Sliding expiry: a session used
+ * sessions of deactivated or suspended users are deleted. Sliding expiry: a session used
  * in the second half of its life is extended.
  */
 export async function validateSessionToken(db: PrismaClient, token: string) {
@@ -39,7 +39,8 @@ export async function validateSessionToken(db: PrismaClient, token: string) {
       user: {
         include: {
           memberships: {
-            where: { status: "ACTIVE" },
+            // A suspended organization's memberships don't count: its people can't act in it.
+            where: { status: "ACTIVE", organization: { status: "ACTIVE" } },
             include: {
               role: { include: { permissions: { select: { permissionKey: true } } } },
               propertyAccess: { select: { propertyId: true } },
@@ -52,7 +53,7 @@ export async function validateSessionToken(db: PrismaClient, token: string) {
   });
   if (!session) return null;
   const now = Date.now();
-  if (session.expiresAt.getTime() <= now || !session.user.isActive) {
+  if (session.expiresAt.getTime() <= now || !session.user.isActive || session.user.suspendedAt) {
     await db.session.delete({ where: { id } }).catch(() => {});
     return null;
   }
