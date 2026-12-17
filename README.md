@@ -41,6 +41,23 @@ override with `TEST_DATABASE_URL`):
 npm test
 ```
 
+Browser tests (desktop + phone, every screen, security, a full journey) need a
+build and a second throwaway database (default `ituze_e2e`, override with
+`E2E_DATABASE_URL`):
+
+```bash
+npm run build && npm run test:e2e
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run test:all` | lint, types, unit + integration, build, browser tests |
+| `npm run db:check` | read-only validation of the data against 19 business rules |
+| `npm run deploy:check` | missing production settings and unapplied migrations |
+
+See `docs/TESTING.md` (test plan and latest results) and `docs/DEPLOYMENT.md`
+(going live, backups, recovery, rollback).
+
 ## Project layout
 
 ```
@@ -83,3 +100,20 @@ members of the same organization. By default they are saved in `./storage`
 on the machine running the app. To use Supabase Storage instead, create a
 private bucket (default name `ituze-files`) and set `SUPABASE_URL`,
 `SUPABASE_SERVICE_ROLE_KEY` and optionally `STORAGE_BUCKET` in `.env`.
+On Vercel these are required: its disk doesn't keep files, so without them
+uploads are refused with a clear message instead of being lost.
+
+## Email
+
+Set `MAIL_PROVIDER` to `brevo` (with `BREVO_API_KEY`) or `resend` (with
+`RESEND_API_KEY`), and `MAIL_FROM` to the sender, e.g.
+`Ituze <rent@yourcompany.rw>`. Brevo accepts a single verified sender
+address; Resend needs a verified domain. Without a provider, development
+prints emails to the server log and production shows the links to share by
+WhatsApp or SMS. A failed email never undoes the action that sent it.
+
+## Going live on Vercel
+
+Environment variables: `DATABASE_URL`, `APP_URL` (the site's public address,
+used in every emailed or shared link), `SECURE_COOKIES=true`, `SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY`, and the email variables above.

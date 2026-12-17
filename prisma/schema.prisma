@@ -23,24 +23,24 @@ datasource db {
 // ───────────────────────────── Organizations & access ─────────────────────────────
 
 model Organization {
-  id            String   @id @default(cuid())
-  name          String
-  businessType  String?
-  email         String?
-  phone         String?
-  address       String?
-  district      String?
-  sector        String?
-  city          String?  @default("Kigali")
-  country       String   @default("Rwanda")
-  logoUrl       String?
-  currency      String   @default("RWF")
-  timezone      String   @default("Africa/Kigali")
+  id           String   @id @default(cuid())
+  name         String
+  businessType String?
+  email        String?
+  phone        String?
+  address      String?
+  district     String?
+  sector       String?
+  city         String?  @default("Kigali")
+  country      String   @default("Rwanda")
+  logoUrl      String?
+  currency     String   @default("RWF")
+  timezone     String   @default("Africa/Kigali")
   // Property-management preferences (default due day, grace days, reminder offsets...)
-  settings      Json     @default("{}")
-  isSample      Boolean  @default(false) // demo data, never mixed with production orgs
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  settings     Json     @default("{}")
+  isSample     Boolean  @default(false) // demo data, never mixed with production orgs
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   members           Membership[]
   roles             Role[]
@@ -82,15 +82,15 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  memberships     Membership[]
-  sessions        Session[]
-  tokens          AuthToken[]
-  tenantProfile   Tenant?
-  notifications   Notification[]
+  memberships       Membership[]
+  sessions          Session[]
+  tokens            AuthToken[]
+  tenantProfile     Tenant?
+  notifications     Notification[]
   notificationPrefs NotificationPreference[]
-  participants    ConversationParticipant[]
-  messages        Message[]
-  auditLogs       AuditLog[]
+  participants      ConversationParticipant[]
+  messages          Message[]
+  auditLogs         AuditLog[]
 }
 
 enum MembershipStatus {
@@ -114,14 +114,16 @@ model Membership {
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role           Role         @relation(fields: [roleId], references: [id])
-  propertyAccess PropertyAccess[]
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                   User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role                   Role                    @relation(fields: [roleId], references: [id])
+  propertyAccess         PropertyAccess[]
   maintenanceAssignments MaintenanceAssignment[]
 
   @@unique([organizationId, userId])
   @@index([userId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([roleId])
 }
 
 model Role {
@@ -158,6 +160,8 @@ model RolePermission {
   permission Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
 
   @@id([roleId, permissionKey])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([permissionKey])
 }
 
 model PropertyAccess {
@@ -168,6 +172,8 @@ model PropertyAccess {
   property   Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@id([membershipId, propertyId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([propertyId])
 }
 
 model Session {
@@ -185,6 +191,8 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([organizationId])
 }
 
 enum AuthTokenType {
@@ -225,6 +233,8 @@ model Invitation {
   role         Role         @relation(fields: [roleId], references: [id])
 
   @@index([organizationId, email])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([roleId])
 }
 
 // Per-organization counters for human-readable references (PRP-0001, RCPT-000042...)
@@ -288,19 +298,21 @@ model Property {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  propertyType PropertyType?  @relation(fields: [propertyTypeId], references: [id])
-  images       PropertyImage[]
-  units        Unit[]
-  leases       Lease[]
-  maintenance  MaintenanceRequest[]
-  expenses     Expense[]
-  documents    Document[]
-  staffAccess  PropertyAccess[]
+  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  propertyType  PropertyType?        @relation(fields: [propertyTypeId], references: [id])
+  images        PropertyImage[]
+  units         Unit[]
+  leases        Lease[]
+  maintenance   MaintenanceRequest[]
+  expenses      Expense[]
+  documents     Document[]
+  staffAccess   PropertyAccess[]
   conversations Conversation[]
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([propertyTypeId])
 }
 
 model PropertyImage {
@@ -313,6 +325,9 @@ model PropertyImage {
   createdAt  DateTime @default(now())
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([propertyId])
 }
 
 enum UnitStatus {
@@ -343,8 +358,8 @@ model Unit {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  property     Property     @relation(fields: [propertyId], references: [id])
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property             @relation(fields: [propertyId], references: [id])
   images       UnitImage[]
   leases       Lease[]
   maintenance  MaintenanceRequest[]
@@ -363,6 +378,9 @@ model UnitImage {
   createdAt DateTime @default(now())
 
   unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([unitId])
 }
 
 // ───────────────────────────── Tenants ─────────────────────────────
@@ -375,30 +393,30 @@ enum TenantStatus {
 }
 
 model Tenant {
-  id                    String       @id @default(cuid())
-  organizationId        String
-  code                  String
-  fullName              String
-  photoUrl              String?
-  phone                 String
-  email                 String?
-  nationalIdType        String?      @default("NID") // NID, passport, refugee ID
-  nationalIdNumber      String? // shown masked to roles without tenants.view_sensitive
-  dateOfBirth           DateTime?    @db.Date
-  occupation            String?
-  employer              String?
-  emergencyContactName  String?
-  emergencyContactPhone String?
+  id                       String       @id @default(cuid())
+  organizationId           String
+  code                     String
+  fullName                 String
+  photoUrl                 String?
+  phone                    String
+  email                    String?
+  nationalIdType           String?      @default("NID") // NID, passport, refugee ID
+  nationalIdNumber         String? // shown masked to roles without tenants.view_sensitive
+  dateOfBirth              DateTime?    @db.Date
+  occupation               String?
+  employer                 String?
+  emergencyContactName     String?
+  emergencyContactPhone    String?
   emergencyContactRelation String?
-  status                TenantStatus @default(PROSPECT)
-  notes                 String?
-  userId                String?      @unique // tenant portal login, when invited
-  createdById           String?
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
+  status                   TenantStatus @default(PROSPECT)
+  notes                    String?
+  userId                   String?      @unique // tenant portal login, when invited
+  createdById              String?
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
 
-  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user          User?        @relation(fields: [userId], references: [id])
+  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user          User?                @relation(fields: [userId], references: [id])
   leases        Lease[]
   payments      Payment[]
   documents     Document[]
@@ -465,16 +483,16 @@ model Lease {
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  tenant       Tenant       @relation(fields: [tenantId], references: [id])
-  unit         Unit         @relation(fields: [unitId], references: [id])
-  property     Property     @relation(fields: [propertyId], references: [id])
-  renewedFrom  Lease?       @relation("LeaseRenewal", fields: [renewedFromId], references: [id])
-  renewedTo    Lease?       @relation("LeaseRenewal")
-  schedules    RentSchedule[]
-  payments     Payment[]
-  documents    Document[]
-  followUps    ArrearsFollowUp[]
+  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tenant        Tenant            @relation(fields: [tenantId], references: [id])
+  unit          Unit              @relation(fields: [unitId], references: [id])
+  property      Property          @relation(fields: [propertyId], references: [id])
+  renewedFrom   Lease?            @relation("LeaseRenewal", fields: [renewedFromId], references: [id])
+  renewedTo     Lease?            @relation("LeaseRenewal")
+  schedules     RentSchedule[]
+  payments      Payment[]
+  documents     Document[]
+  followUps     ArrearsFollowUp[]
   conversations Conversation[]
 
   @@unique([organizationId, code])
@@ -482,6 +500,8 @@ model Lease {
   @@index([unitId, status])
   @@index([tenantId])
   @@index([endDate])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([propertyId])
 }
 
 enum ScheduleStatus {
@@ -539,26 +559,26 @@ enum PaymentMethod {
 }
 
 model Payment {
-  id              String        @id @default(cuid())
-  organizationId  String
-  reference       String // PAY-000123
-  tenantId        String
-  leaseId         String
-  amount          Int
-  method          PaymentMethod
-  transactionRef  String? // MoMo / bank reference; unique per org+method to stop duplicates
-  paidAt          DateTime
-  status          PaymentStatus @default(PENDING)
-  notes           String?
-  idempotencyKey  String? // client-generated per form submit; blocks double submits
-  recordedById    String?
-  verifiedById    String?
-  verifiedAt      DateTime?
-  reversedById    String?
-  reversedAt      DateTime?
-  reversalReason  String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id             String        @id @default(cuid())
+  organizationId String
+  reference      String // PAY-000123
+  tenantId       String
+  leaseId        String
+  amount         Int
+  method         PaymentMethod
+  transactionRef String? // MoMo / bank reference; unique per org+method to stop duplicates
+  paidAt         DateTime
+  status         PaymentStatus @default(PENDING)
+  notes          String?
+  idempotencyKey String? // client-generated per form submit; blocks double submits
+  recordedById   String?
+  verifiedById   String?
+  verifiedAt     DateTime?
+  reversedById   String?
+  reversedAt     DateTime?
+  reversalReason String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   tenant       Tenant              @relation(fields: [tenantId], references: [id])
@@ -573,6 +593,8 @@ model Payment {
   @@index([organizationId, paidAt])
   @@index([organizationId, status])
   @@index([leaseId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([tenantId])
 }
 
 model PaymentAllocation {
@@ -634,6 +656,9 @@ model ArrearsFollowUp {
   lease        Lease?       @relation(fields: [leaseId], references: [id])
 
   @@index([organizationId, tenantId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([leaseId])
+  @@index([tenantId])
 }
 
 enum ReminderKind {
@@ -677,26 +702,26 @@ enum MaintenanceStatus {
 }
 
 model MaintenanceRequest {
-  id              String              @id @default(cuid())
-  organizationId  String
-  code            String // MR-2841
-  propertyId      String
-  unitId          String?
-  tenantId        String?
-  title           String
-  description     String?
-  category        String // plumbing, electrical, hvac, locks, appliance, structural, cleaning, other
-  priority        MaintenancePriority @default(MEDIUM)
-  status          MaintenanceStatus   @default(SUBMITTED)
-  reportedAt      DateTime            @default(now())
-  reportedById    String?
-  estimatedCost   Int?
-  actualCost      Int?
-  completedAt     DateTime?
-  completedById   String?
-  rejectedReason  String?
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
+  id             String              @id @default(cuid())
+  organizationId String
+  code           String // MR-2841
+  propertyId     String
+  unitId         String?
+  tenantId       String?
+  title          String
+  description    String?
+  category       String // plumbing, electrical, hvac, locks, appliance, structural, cleaning, other
+  priority       MaintenancePriority @default(MEDIUM)
+  status         MaintenanceStatus   @default(SUBMITTED)
+  reportedAt     DateTime            @default(now())
+  reportedById   String?
+  estimatedCost  Int?
+  actualCost     Int?
+  completedAt    DateTime?
+  completedById  String?
+  rejectedReason String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
 
   organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   property     Property                @relation(fields: [propertyId], references: [id])
@@ -710,6 +735,9 @@ model MaintenanceRequest {
   @@unique([organizationId, code])
   @@index([organizationId, status])
   @@index([propertyId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([tenantId])
+  @@index([unitId])
 }
 
 model MaintenanceAssignment {
@@ -725,6 +753,8 @@ model MaintenanceAssignment {
   membership Membership         @relation(fields: [membershipId], references: [id])
 
   @@index([membershipId, endedAt])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([requestId])
 }
 
 // Status timeline: who moved the request, from what, to what.
@@ -766,7 +796,7 @@ enum ExpenseStatus {
 }
 
 model Expense {
-  id                   String        @id @default(cuid())
+  id                   String         @id @default(cuid())
   organizationId       String
   code                 String // EXP-0582
   title                String
@@ -775,17 +805,17 @@ model Expense {
   unitId               String?
   maintenanceRequestId String?
   amount               Int
-  paidAt               DateTime      @db.Date
+  paidAt               DateTime       @db.Date
   method               PaymentMethod?
   vendor               String?
   description          String?
-  status               ExpenseStatus @default(PENDING)
+  status               ExpenseStatus  @default(PENDING)
   recordedById         String?
   approvedById         String?
   approvedAt           DateTime?
   rejectedReason       String?
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   category     ExpenseCategory     @relation(fields: [categoryId], references: [id])
@@ -797,6 +827,11 @@ model Expense {
   @@unique([organizationId, code])
   @@index([organizationId, paidAt])
   @@index([organizationId, status])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([categoryId])
+  @@index([maintenanceRequestId])
+  @@index([propertyId])
+  @@index([unitId])
 }
 
 // ───────────────────────────── Documents ─────────────────────────────
@@ -828,6 +863,13 @@ model Document {
   expense      Expense?            @relation(fields: [expenseId], references: [id])
 
   @@index([organizationId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([expenseId])
+  @@index([leaseId])
+  @@index([maintenanceRequestId])
+  @@index([paymentId])
+  @@index([propertyId])
+  @@index([tenantId])
 }
 
 // ───────────────────────────── Notifications & messaging ─────────────────────────────
@@ -882,6 +924,10 @@ model Conversation {
   messages     Message[]
 
   @@index([organizationId, lastMessageAt])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([leaseId])
+  @@index([propertyId])
+  @@index([tenantId])
 }
 
 model ConversationParticipant {
@@ -893,6 +939,8 @@ model ConversationParticipant {
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([conversationId, userId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([userId])
 }
 
 model Message {
@@ -906,6 +954,8 @@ model Message {
   sender       User         @relation(fields: [senderId], references: [id])
 
   @@index([conversationId, createdAt])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([senderId])
 }
 
 // ───────────────────────────── Audit ─────────────────────────────
@@ -928,4 +978,6 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([entityType, entityId])
+  // Foreign-key indexes (Phase 6 performance review)
+  @@index([actorId])
 }
