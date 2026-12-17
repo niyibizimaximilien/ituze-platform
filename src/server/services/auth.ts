@@ -6,6 +6,7 @@ import { isPermissionKey, type PermissionKey } from "../auth/permissions";
 import { invalidateUserSessions } from "../auth/session";
 import { generateToken, hashToken } from "../auth/tokens";
 import { bootstrapOrganization } from "./organization";
+import { normalisePhone } from "@/lib/phone";
 import { notifyPermission } from "./notifications";
 
 const MAX_FAILED_LOGINS = 5;
@@ -60,8 +61,20 @@ export async function registerOwner(input: {
   }, TX_OPTIONS);
 }
 
+/**
+ * Staff sign in with their email. Tenants may also use their phone number:
+ * it must match exactly one tenant portal account.
+ */
+async function findLoginUser(identifier: string) {
+  if (identifier.includes("@")) return db.user.findUnique({ where: { email: normalizeEmail(identifier) } });
+  const phone = normalisePhone(identifier);
+  if (!phone) return null;
+  const users = await db.user.findMany({ where: { phone, tenantProfile: { isNot: null } }, take: 2 });
+  return users.length === 1 ? users[0] : null;
+}
+
 export type LoginResult =
-  | { ok: true; userId: string; organizationId: string | null }
+  | { ok: true; userId: string; organizationId: string | null; isTenant: boolean }
   | { ok: false; reason: "invalid" | "locked" | "inactive" };
 
 export async function authenticate(
@@ -69,8 +82,7 @@ export async function authenticate(
   password: string,
   meta: { ipAddress?: string | null; userAgent?: string | null } = {},
 ): Promise<LoginResult> {
-  const email = normalizeEmail(emailInput);
-  const user = await db.user.findUnique({ where: { email } });
+  const user = await findLoginUser(emailInput);
   if (!user) {
     dummyHash ??= hashPassword("not-a-real-password-1");
     await verifyPassword(await dummyHash, password);
@@ -97,6 +109,7 @@ export async function authenticate(
   const membership = await db.membership.findFirst({
     where: { userId: user.id, status: "ACTIVE" },
     orderBy: { createdAt: "asc" },
+    select: { organizationId: true, role: { select: { key: true } } },
   });
   await db.user.update({
     where: { id: user.id },
@@ -106,7 +119,7 @@ export async function authenticate(
     organizationId: membership?.organizationId ?? null,
     action: "auth.login",
   });
-  return { ok: true, userId: user.id, organizationId: membership?.organizationId ?? null };
+  return { ok: true, userId: user.id, organizationId: membership?.organizationId ?? null, isTenant: membership?.role.key === "tenant" };
 }
 
 /** Load everything a request needs to authorise actions for this user in this organization. */

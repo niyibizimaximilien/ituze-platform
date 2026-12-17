@@ -5,7 +5,8 @@ import { PrintButton } from "@/components/payments/receipt-share";
 import { formatDate, formatRWF } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { NotFoundError } from "@/server/auth/context";
-import { getActor } from "@/server/auth/current";
+import { getActor, isTenantActor, requireTenantOrNull } from "@/server/auth/current";
+import { portalPayment } from "@/server/services/portal";
 import { getPayment, METHOD_LABELS } from "@/server/services/payments";
 
 export const metadata = { title: "Receipt" };
@@ -15,8 +16,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const actor = await getActor();
   const { id } = await params;
   if (!actor) redirect(`/login?next=/receipts/${id}`);
-  if (!actor.permissions.has("payments.view")) redirect("/no-access");
-  const data = await getPayment(actor, id).catch((e) => (e instanceof NotFoundError ? null : Promise.reject(e)));
+  const tenant = isTenantActor(actor) ? await requireTenantOrNull() : null;
+  if (!tenant && !actor.permissions.has("payments.view")) redirect("/no-access");
+  const data = await (tenant ? portalPayment(tenant, id) : getPayment(actor, id)).catch((e) => (e instanceof NotFoundError ? null : Promise.reject(e)));
   if (!data || !data.payment.receipt) notFound();
   const { payment: p, outstanding, org, recordedBy } = data;
   const pay = readSettings(org?.settings).payment;

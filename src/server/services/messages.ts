@@ -3,16 +3,21 @@ import { db } from "../db/client";
 import { assertCan, DomainError, NotFoundError, type ActorContext } from "../auth/context";
 import { audit } from "../audit";
 import { tenantScope } from "./tenants";
+import { notifyTenant } from "./notifications";
 
 /**
  * Messages. Two kinds of conversation:
- * - with a tenant (tenantId set): the thread is the record of what was said;
- *   until the tenant portal exists, each message is delivered through the
+ * - with a tenant (tenantId set): the tenant reads and answers it in their
+ *   portal account; a tenant without one gets each message through the
  *   manager's WhatsApp or SMS with one tap.
  * - with team members (no tenant): only the people in it see it.
  */
 
 const MAX = 4000;
+
+function newMessage(body: string) {
+  return { type: "message_new" as const, title: "New message from your property manager", body: body.length > 120 ? `${body.slice(0, 117)}...` : body, link: "/portal/messages" };
+}
 
 /** Conversations this person may open. */
 function visible(ctx: ActorContext) {
@@ -67,7 +72,7 @@ export async function getConversation(ctx: ActorContext, id: string) {
   const c = await db.conversation.findFirst({
     where: { AND: [visible(ctx), { id }] },
     include: {
-      tenant: { select: { id: true, fullName: true, phone: true, photoUrl: true, code: true } },
+      tenant: { select: { id: true, fullName: true, phone: true, photoUrl: true, code: true, user: { select: { memberships: { where: { organizationId: ctx.organizationId, status: "ACTIVE" }, select: { id: true } } } } } },
       property: { select: { id: true, name: true } },
       participants: { include: { user: { select: { id: true, fullName: true, avatarUrl: true } } } },
     },
@@ -76,7 +81,8 @@ export async function getConversation(ctx: ActorContext, id: string) {
   const messages = await db.message.findMany({ where: { conversationId: id }, orderBy: { createdAt: "desc" }, take: 200, include: { sender: { select: { id: true, fullName: true, avatarUrl: true } } } });
   // Opening the thread marks it read for this person.
   await db.conversationParticipant.upsert({ where: { conversationId_userId: { conversationId: id, userId: ctx.userId } }, create: { conversationId: id, userId: ctx.userId, lastReadAt: new Date() }, update: { lastReadAt: new Date() } });
-  return { conversation: c, messages: messages.reverse() };
+  // A tenant with an active portal account reads the thread in the app; others get it by WhatsApp or SMS.
+  return { conversation: c, messages: messages.reverse(), tenantInApp: !!c.tenant?.user?.memberships.length };
 }
 
 export async function messageOptions(ctx: ActorContext) {
@@ -84,7 +90,7 @@ export async function messageOptions(ctx: ActorContext) {
   const [tenants, staff] = await Promise.all([
     db.tenant.findMany({ where: { organizationId: ctx.organizationId, ...tenantScope(ctx) }, orderBy: { fullName: "asc" }, select: { id: true, fullName: true, phone: true, code: true } }),
     db.membership.findMany({
-      where: { organizationId: ctx.organizationId, status: "ACTIVE", userId: { not: ctx.userId }, role: { permissions: { some: { permissionKey: "messages.use" } } }, user: { isActive: true } },
+      where: { organizationId: ctx.organizationId, status: "ACTIVE", userId: { not: ctx.userId }, role: { key: { not: "tenant" }, permissions: { some: { permissionKey: "messages.use" } } }, user: { isActive: true } },
       orderBy: { user: { fullName: "asc" } },
       select: { userId: true, title: true, role: { select: { name: true } }, user: { select: { fullName: true } } },
     }),
@@ -123,6 +129,7 @@ export async function startConversation(ctx: ActorContext, input: { tenantId?: s
       },
     });
     await audit(tx, ctx, { action: "conversation.start", entityType: "Conversation", entityId: c.id, after: { tenantId, members } });
+    await notifyTenant(tx, ctx.organizationId, tenantId, newMessage(body), ctx.userId);
     return { id: c.id };
   });
 }
@@ -132,13 +139,14 @@ export async function sendMessage(ctx: ActorContext, conversationId: string, bod
   const body = bodyIn.trim();
   if (!body) throw new DomainError("Write a message.", "body");
   if (body.length > MAX) throw new DomainError(`Keep a message under ${MAX} characters.`, "body");
-  const c = await db.conversation.findFirst({ where: { AND: [visible(ctx), { id: conversationId }] }, select: { id: true } });
+  const c = await db.conversation.findFirst({ where: { AND: [visible(ctx), { id: conversationId }] }, select: { id: true, tenantId: true } });
   if (!c) throw new NotFoundError("Conversation not found.");
   const now = new Date();
   return db.$transaction(async (tx) => {
     const m = await tx.message.create({ data: { conversationId, senderId: ctx.userId, body } });
     await tx.conversation.update({ where: { id: conversationId }, data: { lastMessageAt: now } });
     await tx.conversationParticipant.upsert({ where: { conversationId_userId: { conversationId, userId: ctx.userId } }, create: { conversationId, userId: ctx.userId, lastReadAt: now }, update: { lastReadAt: now } });
+    await notifyTenant(tx, ctx.organizationId, c.tenantId, newMessage(body), ctx.userId);
     return m;
   });
 }

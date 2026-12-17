@@ -96,14 +96,57 @@ export async function requireActor(...anyOf: PermissionKey[]): Promise<ActorCont
     const session = await getSession();
     redirect(session ? "/no-access" : "/login");
   }
+  if (isTenantActor(actor)) redirect("/portal"); // tenants use the portal, never the staff app
   if (anyOf.length && !anyOf.some((p) => actor.permissions.has(p))) redirect("/no-access");
   return actor;
+}
+
+/** Tenant portal accounts hold the "tenant" role. */
+export function isTenantActor(actor: Pick<ActorContext, "roleKey">) {
+  return actor.roleKey === "tenant";
+}
+
+/** A tenant portal user, with the tenant record they are. */
+export type TenantActor = ActorContext & { tenantId: string };
+
+const tenantRecord = cache(async (userId: string, organizationId: string) =>
+  db.tenant.findFirst({ where: { userId, organizationId }, select: { id: true } }),
+);
+
+async function tenantActor(): Promise<TenantActor | null> {
+  const actor = await getActor();
+  if (!actor || !isTenantActor(actor)) return null;
+  const t = await tenantRecord(actor.userId, actor.organizationId);
+  return t ? { ...actor, tenantId: t.id } : null;
+}
+
+/** For portal pages: staff go to their dashboard, signed-out visitors to sign in. */
+export async function requireTenant(): Promise<TenantActor> {
+  const t = await tenantActor();
+  if (t) return t;
+  const actor = await getActor();
+  if (actor && !isTenantActor(actor)) redirect("/dashboard");
+  const session = await getSession();
+  redirect(session ? "/no-access" : "/login?next=/portal");
+}
+
+/** For route handlers: the tenant actor, or null. */
+export async function requireTenantOrNull(): Promise<TenantActor | null> {
+  return tenantActor();
+}
+
+/** For portal server actions. */
+export async function tenantOrThrow(): Promise<TenantActor> {
+  const t = await tenantActor();
+  if (!t) throw new ForbiddenError("Your session has ended. Sign in again.");
+  return t;
 }
 
 /** For server actions: throws instead of redirecting. */
 export async function actorOrThrow(): Promise<ActorContext> {
   const actor = await getActor();
   if (!actor) throw new ForbiddenError("Your session has ended. Sign in again.");
+  if (isTenantActor(actor)) throw new ForbiddenError();
   return actor;
 }
 

@@ -9,6 +9,7 @@ import { appUrl, sendMail } from "@/server/mail";
 import {
   acceptInvitation, authenticate, createEmailVerification, registerOwner, requestPasswordReset, resetPassword, verifyEmail,
 } from "@/server/services/auth";
+import { acceptTenantLink } from "@/server/services/tenant-access";
 
 function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
@@ -29,7 +30,7 @@ function safeNext(next: FormDataEntryValue | null) {
 }
 
 const loginSchema = z.object({
-  email: z.email("Enter a valid email address."),
+  email: z.string().trim().min(3, "Enter your email or phone number."),
   password: z.string().min(1, "Enter your password."),
 });
 
@@ -41,11 +42,14 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
     const error =
       result.reason === "locked" ? "Too many attempts. Your account is locked for 15 minutes."
       : result.reason === "inactive" ? "This account has been deactivated. Contact your administrator."
-      : "Incorrect email or password.";
+      : "Incorrect email, phone or password.";
     return { error, values: values(form, "email") };
   }
   await startSession(result.userId, result.organizationId);
-  redirect(result.organizationId ? safeNext(form.get("next")) : "/no-access");
+  if (!result.organizationId) redirect("/no-access");
+  const next = safeNext(form.get("next"));
+  // Tenants go to their portal unless they were sent to sign in from a portal page or a receipt.
+  redirect(result.isTenant && !next.startsWith("/portal") && !next.startsWith("/receipts") ? "/portal" : next);
 }
 
 const registerSchema = z.object({
@@ -119,6 +123,22 @@ export async function acceptInviteAction(_: FormState, form: FormData): Promise<
     throw e;
   }
   redirect("/dashboard");
+}
+
+export async function joinPortalAction(_: FormState, form: FormData): Promise<FormState> {
+  const parsed = z
+    .object({ token: z.string().min(10), password: z.string().min(8, "Use at least 8 characters."), confirm: z.string() })
+    .refine((d) => d.password === d.confirm, { message: "Passwords don't match.", path: ["confirm"] })
+    .safeParse({ token: form.get("token"), password: form.get("password"), confirm: form.get("confirm") });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  try {
+    const { userId, organizationId } = await acceptTenantLink(parsed.data.token, parsed.data.password);
+    await startSession(userId, organizationId);
+  } catch (e) {
+    if (e instanceof DomainError) return e.field ? { fieldErrors: { [e.field]: e.message } } : { error: e.message };
+    throw e;
+  }
+  redirect("/portal?welcome=1");
 }
 
 export async function verifyEmailToken(token: string) {

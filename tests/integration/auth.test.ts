@@ -34,7 +34,7 @@ describe("registration", () => {
 describe("login", () => {
   it("accepts the right password and rejects a wrong one", async () => {
     const { user, organization } = await registerOwner(owner);
-    expect(await authenticate("FISTON@ituze.rw", "Kigali2026")).toEqual({ ok: true, userId: user.id, organizationId: organization.id });
+    expect(await authenticate("FISTON@ituze.rw", "Kigali2026")).toEqual({ ok: true, userId: user.id, organizationId: organization.id, isTenant: false });
     expect(await authenticate("fiston@ituze.rw", "wrong-pass1")).toEqual({ ok: false, reason: "invalid" });
     expect(await authenticate("nobody@ituze.rw", "Kigali2026")).toEqual({ ok: false, reason: "invalid" });
   });

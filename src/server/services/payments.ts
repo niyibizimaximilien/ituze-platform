@@ -7,7 +7,7 @@ import { assertCan, can, canSeeProperty, DomainError, NotFoundError, propertySco
 import { allocatePayment, scheduleStatus, toDateOnly } from "../domain/rent";
 import { addDays, kigaliToday, monthRange } from "@/lib/dates";
 import { balanceDue, OPEN_SCHEDULE } from "./rent-ledger";
-import { notifyPermission } from "./notifications";
+import { notifyPermission, notifyTenant } from "./notifications";
 import { formatRWF } from "@/lib/format";
 
 type Tx = Prisma.TransactionClient;
@@ -68,6 +68,10 @@ async function applyPayment(tx: Tx, ctx: ActorContext, payment: { id: string; le
 
 // ── Recording ──
 
+function paymentConfirmed(p: { id: string; amount: number; reference: string }) {
+  return { type: "payment_update" as const, title: `Payment confirmed: ${formatRWF(p.amount)}`, body: `${p.reference} · your receipt is ready`, link: `/portal/payments/${p.id}`, entityType: "Payment", entityId: p.id };
+}
+
 export type PaymentInput = {
   leaseId: string;
   amount: number;
@@ -116,6 +120,7 @@ export async function recordPayment(ctx: ActorContext, input: PaymentInput) {
       await notifyPermission(tx, ctx, "payments.verify", complete
         ? { type: "payment_received", title: `Payment received: ${formatRWF(payment.amount)}`, body: `${lease.tenant.fullName} · ${reference}`, link: `/payments/${payment.id}`, entityType: "Payment", entityId: payment.id }
         : { type: "payment_pending", title: `Payment to verify: ${formatRWF(payment.amount)}`, body: `${lease.tenant.fullName} · ${reference}`, link: `/payments/${payment.id}`, entityType: "Payment", entityId: payment.id }, lease.propertyId);
+      if (complete) await notifyTenant(tx, ctx.organizationId, lease.tenantId, paymentConfirmed(payment), ctx.userId);
       return payment;
     }, TX);
   } catch (e) {
@@ -146,6 +151,7 @@ export async function verifyPayment(ctx: ActorContext, id: string, scheduleId?: 
     const after = await tx.payment.update({ where: { id }, data: { status: "COMPLETED", verifiedById: ctx.userId, verifiedAt: new Date() } });
     const allocations = await applyPayment(tx, ctx, after, scheduleId);
     await audit(tx, ctx, { action: "payment.verify", entityType: "Payment", entityId: id, before: { status: p.status }, after: { status: after.status, allocations } });
+    await notifyTenant(tx, ctx.organizationId, after.tenantId, paymentConfirmed(after), ctx.userId);
     return after;
   }, TX);
 }
@@ -158,6 +164,7 @@ export async function rejectPayment(ctx: ActorContext, id: string, reason: strin
   return db.$transaction(async (tx) => {
     const after = await tx.payment.update({ where: { id }, data: { status: "FAILED", reversalReason: reason, reversedById: ctx.userId, reversedAt: new Date() } });
     await audit(tx, ctx, { action: "payment.reject", entityType: "Payment", entityId: id, before: { status: p.status }, after: { status: after.status, reason } });
+    await notifyTenant(tx, ctx.organizationId, after.tenantId, { type: "payment_update", title: `Payment not confirmed: ${formatRWF(after.amount)}`, body: reason || after.reference, link: `/portal/payments/${id}`, entityType: "Payment", entityId: id }, ctx.userId);
     return after;
   });
 }
@@ -256,10 +263,10 @@ export async function exportPayments(ctx: ActorContext, f: PaymentFilter) {
   return db.payment.findMany({ where: paymentWhere(ctx, f), orderBy: { paidAt: "desc" }, take: 10_000, select: { ...paymentListSelect, notes: true, verifiedAt: true } });
 }
 
-export async function getPayment(ctx: ActorContext, id: string) {
-  assertCan(ctx, "payments.view");
+/** Full payment record (no access check: callers check who may see it). */
+export async function loadPaymentDetail(organizationId: string, id: string) {
   const p = await db.payment.findFirst({
-    where: { id, organizationId: ctx.organizationId },
+    where: { id, organizationId },
     include: {
       tenant: { select: { id: true, fullName: true, phone: true, email: true, photoUrl: true, code: true } },
       lease: {
@@ -271,15 +278,16 @@ export async function getPayment(ctx: ActorContext, id: string) {
       },
       allocations: { orderBy: { schedule: { periodStart: "asc" } }, select: { amount: true, schedule: { select: { id: true, periodStart: true, periodEnd: true, dueDate: true, amountDue: true, amountPaid: true } } } },
       receipt: true,
+      documents: { where: { category: "payment_proof" }, select: { id: true, storageKey: true, fileName: true } },
     },
   });
-  if (!p || !canSeeProperty(ctx, p.lease.propertyId)) throw new NotFoundError("Payment not found.");
+  if (!p) throw new NotFoundError("Payment not found.");
   const userIds = [p.recordedById, p.verifiedById, p.reversedById, p.receipt?.issuedById].filter((x): x is string => !!x);
   const users = userIds.length ? await db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, fullName: true } }) : [];
   const name = (uid: string | null | undefined) => users.find((u) => u.id === uid)?.fullName ?? null;
   const today = kigaliToday();
   const rows = p.lease.schedules.map((s) => ({ ...s, graceDays: p.lease.gracePeriodDays }));
-  const org = await db.organization.findUnique({ where: { id: ctx.organizationId }, select: { name: true, phone: true, email: true, address: true, logoUrl: true, settings: true } });
+  const org = await db.organization.findUnique({ where: { id: organizationId }, select: { name: true, phone: true, email: true, address: true, logoUrl: true, settings: true } });
   return {
     payment: p,
     outstanding: balanceDue(rows, today),
@@ -289,6 +297,13 @@ export async function getPayment(ctx: ActorContext, id: string) {
     reversedBy: name(p.reversedById),
     org,
   };
+}
+
+export async function getPayment(ctx: ActorContext, id: string) {
+  assertCan(ctx, "payments.view");
+  const d = await loadPaymentDetail(ctx.organizationId, id);
+  if (!canSeeProperty(ctx, d.payment.lease.propertyId)) throw new NotFoundError("Payment not found.");
+  return d;
 }
 
 /** Form data for Record Payment: every payable lease with its open periods. */

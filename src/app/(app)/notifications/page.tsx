@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, CheckCheck, CreditCard, FileText, Receipt, Settings2, UserPlus, Wrench, type LucideIcon } from "lucide-react";
+import { Bell, CheckCheck, CreditCard, MessageSquare, FileText, Receipt, Settings2, UserPlus, Wrench, type LucideIcon } from "lucide-react";
 import { Screen } from "@/components/layout/screen";
 import { Card } from "@/components/ui/card";
 import { IconTile, type Tone } from "@/components/ui/icon-tile";
@@ -19,6 +19,7 @@ const ICON: Record<string, { icon: LucideIcon; tone: Tone }> = {
   payment_pending: { icon: CreditCard, tone: "amber" }, payment_received: { icon: CreditCard, tone: "green" },
   lease_pending: { icon: FileText, tone: "violet" }, maintenance_new: { icon: Wrench, tone: "coral" }, maintenance_assigned: { icon: Wrench, tone: "violet" },
   maintenance_done: { icon: Wrench, tone: "green" }, expense_pending: { icon: Receipt, tone: "amber" }, expense_decided: { icon: Receipt, tone: "blue" }, team_joined: { icon: UserPlus, tone: "blue" },
+  tenant_joined: { icon: UserPlus, tone: "green" }, message_new: { icon: MessageSquare, tone: "blue" },
 };
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ tab?: string; page?: string }> }) {

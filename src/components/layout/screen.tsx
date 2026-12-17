@@ -10,8 +10,10 @@ import { HeaderTabs, type TabItem } from "@/components/ui/tabs";
  * - desktop: large title + subtitle with actions, inside the app shell.
  */
 export function Screen({
-  title, mobileTitle, subtitle, back, tabs, actions, mobileSearch = true, mobileHeaderExtra, mobileAction, children, className,
+  title, mobileTitle, subtitle, back, tabs, actions, mobileSearch = true, mobileHeaderExtra, mobileAction, children, className, home = "/dashboard",
 }: {
+  /** Where the phone header's home icon goes (the tenant portal uses /portal). */
+  home?: string;
   title: string;
   mobileTitle?: string;
   subtitle?: string;
@@ -36,7 +38,7 @@ export function Screen({
               {back ? (
                 <Link href={back} aria-label="Back" className="-ml-1 rounded-full p-1.5 hover:bg-white/10"><ChevronLeft className="size-6" /></Link>
               ) : (
-                <Link href="/dashboard" aria-label="Home" className="rounded-full p-1.5 hover:bg-white/10"><Home className="size-[22px]" strokeWidth={1.75} /></Link>
+                <Link href={home} aria-label="Home" className="rounded-full p-1.5 hover:bg-white/10"><Home className="size-[22px]" strokeWidth={1.75} /></Link>
               )}
               <h1 className="min-w-0 truncate px-2 text-[21px] font-semibold">{mobileTitle ?? title}</h1>
               {mobileAction ? mobileAction : mobileSearch ? (

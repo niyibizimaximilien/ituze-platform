@@ -53,6 +53,26 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 39 | Account settings | **16** | **24** | 5 | ✅ built |
 | 40 | Organization settings | 16 → designed | **24** org card | 5 | ✅ built |
 
+## Tenant portal routes
+
+No mockup covers the tenant side, so these screens are designed in the same language (navy hero cards, white card rows, coloured bottom tiles) with a full-width desktop layout.
+
+| Route | Screen |
+|---|---|
+| `/join?token=` | Tenant opens their account from the manager's link and chooses a password |
+| `/portal` | Home: rent due or overdue (or paid up), lease summary, payments waiting for confirmation, quick actions, recent payments, repairs |
+| `/portal/lease` (`?id=`) | Lease terms, deposit, documents, rent schedule with live status |
+| `/portal/payments` (`?show=pending/paid`), `/portal/payments/[id]` | Payment history with receipts; one payment with what it paid for, status and balance |
+| `/portal/pay` | Where to send money (org MoMo / bank details) and the "I paid" form: method, amount, transaction ID, date, optional screenshot |
+| `/portal/repairs` (`?tab=open/done`), `/portal/repairs/new`, `/portal/repairs/[id]` | Report a problem with urgency and photos; follow it Sent → Approved → Being fixed → Done |
+| `/portal/messages` | One conversation with the management team |
+| `/portal/notifications`, `/portal/account` | Updates on payments, repairs and messages; profile, manager contacts, password, notification choices, sign out |
+| `/receipts/[id]` | Same printable receipt, for the tenant's own payments |
+
+Staff side: the tenant profile has a "Tenant account" card (open account, share the one-time link by WhatsApp / SMS / copy, new link, close access). Payments a tenant sends arrive as Pending with their screenshot for a verifier; repairs arrive as new requests; messages arrive in Messages, and the WhatsApp / SMS hand-off is replaced by a note that the tenant reads it in the app.
+
+Rules: tenants sign in with their email, or their phone number when they have no email. A tenant only ever reaches their own lease, payments, receipts, repairs, files and conversation; staff pages and staff actions refuse tenant accounts, and tenants never receive staff alerts or appear in staff pickers. A payment sent from the portal is never counted until someone with "verify payments" confirms it.
+
 ## Phase 5 routes
 
 | Route | Screen | Mockup |

@@ -11,11 +11,14 @@ import { Notice } from "@/components/ui/misc";
 import { ReminderButtons } from "@/components/ui/reminder-buttons";
 import { StatCard } from "@/components/ui/stat";
 import { IconTile } from "@/components/ui/icon-tile";
-import { formatDate, formatRWF } from "@/lib/format";
+import { formatDate, formatRWF, timeAgo } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { NotFoundError } from "@/server/auth/context";
 import { getViewer, requireActor } from "@/server/auth/current";
 import { getTenant } from "@/server/services/tenants";
+import { portalAccess } from "@/server/services/tenant-access";
+import { PortalAccessCard } from "@/components/tenants/portal-access";
+import { inviteTenantAction, revokeTenantAccessAction } from "../actions";
 
 export const metadata = { title: "Tenant Profile" };
 
@@ -26,6 +29,7 @@ export default async function TenantProfilePage({ params, searchParams }: { para
   const [{ id }, sp, viewer] = await Promise.all([params, searchParams, getViewer()]);
   const data = await getTenant(actor, id).catch((e) => (e instanceof NotFoundError ? null : Promise.reject(e)));
   if (!data) notFound();
+  const access = await portalAccess(actor, id);
   const { tenant: t, activeLease: lease, outstanding, nextDue, latestPayment, payments, maintenance, daysLeft } = data;
   const left = daysLeft == null ? null : daysLeft < 45 ? `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left` : `${Math.round(daysLeft / 30.44)} months left`;
   const canEdit = actor.permissions.has("tenants.manage");
@@ -33,6 +37,14 @@ export default async function TenantProfilePage({ params, searchParams }: { para
   const unitLine = lease ? `${lease.property.name} · Unit ${lease.unit.name}` : "No unit assigned";
   const reminders = canRemind && (
     <ReminderButtons tenantId={t.id} leaseId={lease.id} phone={t.phone} tenantName={t.fullName} amount={outstanding || nextDue.amount} unit={lease.unit.name} property={lease.property.name} dueDate={nextDue.dueDate} overdue={nextDue.overdue} orgName={viewer?.orgName} />
+  );
+
+  const accessCard = (
+    <PortalAccessCard
+      status={access.status} signInWith={access.signInWith} canManage={canEdit} canInvite={access.canInvite}
+      lastLogin={access.lastLoginAt ? timeAgo(access.lastLoginAt) : null} linkExpires={access.linkExpiresAt ? formatDate(access.linkExpiresAt) : null}
+      tenantName={t.fullName} phone={t.phone} invite={inviteTenantAction.bind(null, t.id)} revoke={revokeTenantAccessAction.bind(null, t.id)}
+    />
   );
 
   return (
@@ -75,6 +87,7 @@ export default async function TenantProfilePage({ params, searchParams }: { para
           </ProfileCard>
           <ProfileCard icon={NotebookText} tone="amber" title="Notes" caption={t.notes || "No notes yet."} wrap />
           {reminders && <div className="pt-1">{reminders}</div>}
+          <div className="rounded-3xl bg-white/85 p-4 shadow-card">{accessCard}</div>
         </div>
       </div>
 
@@ -95,6 +108,7 @@ export default async function TenantProfilePage({ params, searchParams }: { para
             <Fact icon={NotebookText} label="Notes">{t.notes ?? "—"}</Fact>
           </dl>
           {reminders && <div className="mt-6 border-t border-lavender-200 pt-5"><p className="mb-3 text-sm font-medium text-navy-900">Send a rent reminder</p>{reminders}</div>}
+          <div className="mt-6 border-t border-lavender-200 pt-5">{accessCard}</div>
         </Card>
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 2xl:grid-cols-4">
