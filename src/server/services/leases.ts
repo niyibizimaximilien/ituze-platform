@@ -7,6 +7,8 @@ import { assertCan, can, canSeeProperty, DomainError, NotFoundError, propertySco
 import { addMonthsClamped, buildSchedule, scheduleStatus, toDateOnly, type Frequency } from "../domain/rent";
 import { addDays, daysBetween, kigaliToday } from "@/lib/dates";
 import { balanceDue, OPEN_SCHEDULE } from "./rent-ledger";
+import { notifyPermission } from "./notifications";
+import { orgSettings } from "./settings";
 
 type Tx = Prisma.TransactionClient;
 const TX = { timeout: 30_000, maxWait: 10_000 };
@@ -190,9 +192,9 @@ export type LeaseInput = {
  */
 export async function createLease(ctx: ActorContext, input: LeaseInput, renewedFromId?: string) {
   assertCan(ctx, "leases.manage");
-  const unit = await db.unit.findFirst({ where: { id: input.unitId, organizationId: ctx.organizationId }, select: { id: true, propertyId: true, status: true } });
+  const unit = await db.unit.findFirst({ where: { id: input.unitId, organizationId: ctx.organizationId }, select: { id: true, propertyId: true, status: true, name: true } });
   if (!unit || !canSeeProperty(ctx, unit.propertyId)) throw new DomainError("Choose a unit from the list.", "unitId");
-  const tenant = await db.tenant.findFirst({ where: { id: input.tenantId, organizationId: ctx.organizationId }, select: { id: true, status: true } });
+  const tenant = await db.tenant.findFirst({ where: { id: input.tenantId, organizationId: ctx.organizationId }, select: { id: true, status: true, fullName: true } });
   if (!tenant) throw new DomainError("Choose a tenant from the list.", "tenantId");
   if (tenant.status === "BLOCKED") throw new DomainError("This tenant is blocked.", "tenantId");
   if (!renewedFromId && unit.status !== "AVAILABLE" && unit.status !== "RESERVED") throw new DomainError("That unit isn't free. Pick a vacant or reserved unit.", "unitId");
@@ -210,13 +212,14 @@ export async function createLease(ctx: ActorContext, input: LeaseInput, renewedF
           organizationId: ctx.organizationId, code, tenantId: tenant.id, unitId: unit.id, propertyId: unit.propertyId,
           startDate: start, endDate: end, moveInDate: renewedFromId ? undefined : start, rentAmount: input.rentAmount,
           depositAmount: input.depositAmount ?? 0, depositStatus: input.depositAmount ? "HELD" : "NONE",
-          gracePeriodDays: input.gracePeriodDays ?? 5, paymentFrequency: input.paymentFrequency ?? "MONTHLY",
+          gracePeriodDays: input.gracePeriodDays ?? (await orgSettings(ctx.organizationId)).gracePeriodDays, paymentFrequency: input.paymentFrequency ?? "MONTHLY",
           occupants: input.occupants ?? 1, terms: input.terms ?? null, status: "PENDING_APPROVAL", createdById: ctx.userId, renewedFromId,
         },
       });
       if (approve) lease = await activate(tx, ctx, lease.id);
       else if (!renewedFromId) await tx.unit.update({ where: { id: unit.id }, data: { status: "RESERVED" } });
       await audit(tx, ctx, { action: renewedFromId ? "lease.renew" : "lease.create", entityType: "Lease", entityId: lease.id, after: lease });
+      if (!approve) await notifyPermission(tx, ctx, "leases.approve", { type: "lease_pending", title: `Lease ${code} waits for approval`, body: `${tenant.fullName} · ${unit.name}`, link: `/leases/${lease.id}`, entityType: "Lease", entityId: lease.id }, unit.propertyId);
       return lease;
     }, TX);
   } catch (e) {

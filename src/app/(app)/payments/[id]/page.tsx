@@ -78,7 +78,7 @@ export default async function PaymentDetailsPage({ params, searchParams }: { par
       <div className="lg:hidden">
         <div className="rounded-3xl bg-lavender-100/80 p-4">
           <div className="flex items-center gap-4 border-b border-lavender-200 pb-4">
-            <Avatar name={p.tenant.fullName} src={p.tenant.photoUrl} size={84} />
+            <Avatar name={p.tenant.fullName} src={p.tenant.photoUrl} size={64} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xl font-semibold text-navy-900">{p.tenant.fullName}</p>
               <p className="mt-1 flex items-center gap-2 text-muted"><Home className="size-4" />Unit {p.lease.unit.name}</p>
@@ -89,8 +89,8 @@ export default async function PaymentDetailsPage({ params, searchParams }: { par
             {facts.map(([icon, tone, label, value]) => (
               <li key={label} className="flex items-center gap-4 py-2.5">
                 <IconTile icon={icon} tone={tone} size="sm" />
-                <span className="flex-1 font-medium text-navy-900">{label}</span>
-                <span className="text-right text-muted">{value}</span>
+                <span className="shrink-0 font-medium whitespace-nowrap text-navy-900">{label}</span>
+                <span className="min-w-0 flex-1 truncate text-right text-muted">{value}</span>
               </li>
             ))}
           </ul>
@@ -171,7 +171,7 @@ function Box({ icon, tone, title, caption, value }: { icon: typeof Coins; tone: 
   return (
     <div className="flex items-center gap-4 rounded-3xl bg-lavender-100/80 px-4 py-3.5">
       <IconTile icon={icon} tone={tone} />
-      <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold text-navy-900">{title}</span><span className="block text-sm text-muted">{caption}</span></span>
+      <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold text-navy-900">{title}</span><span className="block truncate text-sm text-muted">{caption}</span></span>
       {value}
     </div>
   );

@@ -36,22 +36,51 @@ Mockup numbers are the files `ituze platform (N).png` (1–20 mobile, 21–26 de
 | 24 | Outstanding rent & arrears | designed (15 "Due" tab) | designed | 3 | ✅ built |
 | – | Record payment | **13** | 21 side panel | 3 | ✅ built |
 | – | Transaction history | **12** | 21 table | 3 | ✅ built |
-| 25 | Expense overview | designed | **26** | 4 | ⏳ |
-| 26 | Add expense | designed | designed | 4 | ⏳ |
-| 27 | Expense details | designed | designed | 4 | ⏳ |
-| 28 | Financial reports | **20** | **23** | 4 | ⏳ |
-| 29 | Maintenance overview | **18** | **22** | 4 | ⏳ |
-| 30 | Create maintenance request | designed | designed | 4 | ⏳ |
-| 31 | Maintenance request details | **19** | 22 side panel | 4 | ⏳ |
-| 32 | Assign maintenance task | designed | 22 "Assign Technician" | 4 | ⏳ |
-| 33 | Maintenance history | designed | designed | 4 | ⏳ |
-| 34 | Notifications | designed | designed | 5 | ⏳ |
-| 35 | Tenant messaging | designed | designed (23 "Messages") | 5 | ⏳ |
-| 36 | Team management | designed | **24** team card | 5 | ⏳ |
-| 37 | Staff profile | designed | designed | 5 | ⏳ |
-| 38 | Roles & permissions | designed | 24 → designed | 5 | ⏳ |
-| 39 | Account settings | **16** | **24** | 5 | ⏳ |
-| 40 | Organization settings | 16 → designed | **24** org card | 5 | ⏳ |
+| 25 | Expense overview | designed | **26** | 4 | ✅ built |
+| 26 | Add expense | designed | designed | 4 | ✅ built |
+| 27 | Expense details | designed | designed | 4 | ✅ built |
+| 28 | Financial reports | **20** | **23** | 4 | ✅ built |
+| 29 | Maintenance overview | **18** | **22** | 4 | ✅ built |
+| 30 | Create maintenance request | designed | designed | 4 | ✅ built |
+| 31 | Maintenance request details | **19** | 22 side panel | 4 | ✅ built |
+| 32 | Assign maintenance task | designed | 22 "Assign Technician" | 4 | ✅ built |
+| 33 | Maintenance history | designed | designed | 4 | ✅ built |
+| 34 | Notifications | designed | designed | 5 | ✅ built |
+| 35 | Tenant messaging | designed | designed (23 "Messages") | 5 | ✅ built |
+| 36 | Team management | designed | **24** team card | 5 | ✅ built |
+| 37 | Staff profile | designed | designed | 5 | ✅ built |
+| 38 | Roles & permissions | designed | 24 → designed | 5 | ✅ built |
+| 39 | Account settings | **16** | **24** | 5 | ✅ built |
+| 40 | Organization settings | 16 → designed | **24** org card | 5 | ✅ built |
+
+## Phase 5 routes
+
+| Route | Screen | Mockup |
+|---|---|---|
+| `/notifications` (`?tab=unread`), `/notifications/[id]` | Alerts grouped Today / Yesterday / Earlier, mark all read; opening one marks it read and goes to the record | designed |
+| `/messages` (`?filter=tenants/team/unread`, `?q=`), `/messages/new` (`?tenant=`), `/messages/[id]` | Conversations with tenants (one thread per tenant, sent on with one tap by WhatsApp / SMS) and private team threads; unread per person | 23 "Messages" |
+| `/team`, `/team/invite`, `/team/[id]` | Team members, pending invitations (link to copy or share on WhatsApp), staff profile with role, property access, open jobs, activity; deactivate / reactivate | 24 team card |
+| `/team/roles`, `/team/roles/new`, `/team/roles/[id]` | Roles with member counts; permission matrix by module; custom roles; reset built-in roles | 24 "Roles & Permissions" |
+| `/settings` | General: profile, organization, team, links (phone list from 16) | 16, 24 |
+| `/settings/profile`, `/settings/security` | Profile and photo; change password; signed-in devices; sign-in activity | 24 "Security" |
+| `/settings/notifications`, `/settings/organization`, `/settings/payments`, `/settings/legal` | Notification choices; organization details, logo and default grace days; MoMo / bank details printed on receipts; data policy | 16, 24 |
+| `/search?q=` | Global search across tenants, properties, units, leases, payments, repairs and expenses, within the role's rights | designed |
+
+Rules: alerts go to the people who can act (verifiers for pending payments, approvers for leases and expenses, managers for new and completed repairs, the technician for an assignment, the recorder when their expense is decided, team managers when someone joins), never to the person who caused them, and each person can turn types off. Role changes apply on the next page load. There is always at least one Admin, nobody can change their own role, and deactivating someone signs them out at once.
+
+## Phase 4 routes
+
+| Route | Screen | Mockup |
+|---|---|---|
+| `/maintenance` (`?tab=open/progress/done`, `?q=`) | Requests: KPI cards, tabs, table with technician, priority, status | 18, 22 |
+| `/maintenance/new` (`?unit=`, `?property=`) | Log a repair: property, unit, category, priority, estimate, up to 4 photos | designed |
+| `/maintenance/[id]` | Request details: facts, call tenant / technician, Reported → Assigned → Completed tracker, photos, costs booked, full status history, assign / update status | 19, 22 side panel |
+| `/expenses` (`?status=`, `?category=`, `?property=`, `?month=`) | Expenses: this month / year / pending, monthly spending, categories, filtered table | 26 |
+| `/expenses/new` (`?repair=`, `?property=`), `/expenses/[id]`, `/expenses/[id]/edit` | Add, view (receipt photo), approve / reject / void, edit while pending | designed |
+| `/reports` (`?tab=income/expenses/properties`, `?range=` or `?from=&to=`) | Financial reports: KPI cards vs previous period, revenue & expenses, income by property type, property performance, categories, recent expenses | 20, 23 |
+| `/reports/export?format=xlsx|pdf` | Excel workbook (Summary, Monthly, Properties, Categories, Payments, Expenses) or PDF summary for the period | 23 "Export Report" |
+
+Rules: income in reports is completed payments received in the period; expenses are approved expenses paid in the period; pending, rejected and voided expenses never count. Completing a repair can book its cost as an expense once (approved at once for approvers, else pending). Technicians see only the jobs assigned to them, and can start and finish them; only managers approve, reject or reopen. Status changes and expense decisions are guarded so two people acting at once can't both win. The dashboard quick actions include "Log repair".
 
 ## Phase 3 routes
 

@@ -19,7 +19,7 @@ export function BottomNav({ allowed }: { allowed: string[] }) {
     <>
       {open && (
         <div className="fixed inset-0 z-40 bg-navy-950/40 lg:hidden" onClick={() => setOpen(false)}>
-          <div className="absolute inset-x-3 bottom-28 rounded-[2rem] bg-surface p-4 shadow-card" onClick={(e) => e.stopPropagation()}>
+          <div className="absolute inset-x-3 bottom-24 rounded-[2rem] bg-surface p-4 shadow-card" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between px-2">
               <p className="text-lg font-semibold text-navy-900">More</p>
               <button onClick={() => setOpen(false)} aria-label="Close" className="rounded-full p-2 hover:bg-lavender-100"><X className="size-5" /></button>
@@ -37,15 +37,15 @@ export function BottomNav({ allowed }: { allowed: string[] }) {
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-[2.5rem] bg-navy-900 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-40 rounded-t-[1.75rem] bg-navy-900 px-3 pt-2.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(28_33_65/0.35)] lg:hidden" aria-label="Main">
         <ul className="mx-auto flex max-w-md justify-between">
           {tabs.map((t) => {
             const active = isActive(t.href);
             return (
               <li key={t.key}>
-                <Link href={t.href} onClick={onNavigate(t.href)} aria-current={active ? "page" : undefined} className="flex w-16 flex-col items-center gap-1.5 text-[13px] text-white active:scale-95 transition-transform">
-                  <span className={cn("relative inline-flex size-12 items-center justify-center rounded-2xl transition-transform", t.tile, active ? "scale-105 ring-2 ring-white/70" : "opacity-95")}>
-                    <t.icon className="size-6" strokeWidth={1.75} />
+                <Link href={t.href} onClick={onNavigate(t.href)} aria-current={active ? "page" : undefined} className={cn("flex w-16 flex-col items-center gap-1 text-[11px] transition-transform active:scale-95", active ? "font-semibold text-white" : "text-white/75")}>
+                  <span className={cn("relative inline-flex size-10 items-center justify-center rounded-xl transition", t.tile, active ? "ring-2 ring-white/80 ring-offset-2 ring-offset-navy-900" : "opacity-80")}>
+                    <t.icon className="size-5" strokeWidth={1.9} />
                     <LinkSpinner className="absolute -top-1 -right-1 size-3.5 border-white bg-navy-900 border-t-transparent" />
                   </span>
                   {t.label}
@@ -54,8 +54,8 @@ export function BottomNav({ allowed }: { allowed: string[] }) {
             );
           })}
           <li>
-            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-16 flex-col items-center gap-1.5 text-[13px] text-white">
-              <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-lavender-400"><MoreHorizontal className="size-6" /></span>
+            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-16 flex-col items-center gap-1 text-[11px] text-white/75">
+              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-lavender-400 opacity-80"><MoreHorizontal className="size-5" /></span>
               More
             </button>
           </li>

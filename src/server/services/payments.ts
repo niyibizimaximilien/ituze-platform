@@ -7,6 +7,8 @@ import { assertCan, can, canSeeProperty, DomainError, NotFoundError, propertySco
 import { allocatePayment, scheduleStatus, toDateOnly } from "../domain/rent";
 import { addDays, kigaliToday, monthRange } from "@/lib/dates";
 import { balanceDue, OPEN_SCHEDULE } from "./rent-ledger";
+import { notifyPermission } from "./notifications";
+import { formatRWF } from "@/lib/format";
 
 type Tx = Prisma.TransactionClient;
 const TX = { timeout: 30_000, maxWait: 10_000 };
@@ -88,7 +90,7 @@ export async function recordPayment(ctx: ActorContext, input: PaymentInput) {
     const dup = await db.payment.findFirst({ where: { organizationId: ctx.organizationId, idempotencyKey: input.idempotencyKey }, select: { id: true } });
     if (dup) return dup;
   }
-  const lease = await db.lease.findFirst({ where: { id: input.leaseId, organizationId: ctx.organizationId, ...PAYABLE_LEASE }, select: { id: true, tenantId: true, propertyId: true } });
+  const lease = await db.lease.findFirst({ where: { id: input.leaseId, organizationId: ctx.organizationId, ...PAYABLE_LEASE }, select: { id: true, tenantId: true, propertyId: true, tenant: { select: { fullName: true } } } });
   if (!lease || !canSeeProperty(ctx, lease.propertyId)) throw new DomainError("Choose a tenant with a lease.", "leaseId");
   if (!Number.isInteger(input.amount) || input.amount <= 0) throw new DomainError("Enter the amount paid.", "amount");
   const paidAt = input.paidAt;
@@ -111,6 +113,9 @@ export async function recordPayment(ctx: ActorContext, input: PaymentInput) {
       });
       const allocations = complete ? await applyPayment(tx, ctx, payment, input.scheduleId) : [];
       await audit(tx, ctx, { action: "payment.record", entityType: "Payment", entityId: payment.id, after: { ...payment, allocations, preferredScheduleId: input.scheduleId ?? null } });
+      await notifyPermission(tx, ctx, "payments.verify", complete
+        ? { type: "payment_received", title: `Payment received: ${formatRWF(payment.amount)}`, body: `${lease.tenant.fullName} · ${reference}`, link: `/payments/${payment.id}`, entityType: "Payment", entityId: payment.id }
+        : { type: "payment_pending", title: `Payment to verify: ${formatRWF(payment.amount)}`, body: `${lease.tenant.fullName} · ${reference}`, link: `/payments/${payment.id}`, entityType: "Payment", entityId: payment.id }, lease.propertyId);
       return payment;
     }, TX);
   } catch (e) {
@@ -274,7 +279,7 @@ export async function getPayment(ctx: ActorContext, id: string) {
   const name = (uid: string | null | undefined) => users.find((u) => u.id === uid)?.fullName ?? null;
   const today = kigaliToday();
   const rows = p.lease.schedules.map((s) => ({ ...s, graceDays: p.lease.gracePeriodDays }));
-  const org = await db.organization.findUnique({ where: { id: ctx.organizationId }, select: { name: true, phone: true, email: true, address: true } });
+  const org = await db.organization.findUnique({ where: { id: ctx.organizationId }, select: { name: true, phone: true, email: true, address: true, logoUrl: true, settings: true } });
   return {
     payment: p,
     outstanding: balanceDue(rows, today),

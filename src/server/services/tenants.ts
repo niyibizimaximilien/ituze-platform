@@ -12,7 +12,7 @@ export type TenantTab = "all" | "active" | "new";
 export const NEW_TENANT_DAYS = 30;
 
 /** Staff limited to some properties see tenants with a lease there, plus prospects they registered. */
-function tenantScope(ctx: ActorContext) {
+export function tenantScope(ctx: ActorContext) {
   if (!ctx.propertyIds) return {};
   return { OR: [{ leases: { some: { propertyId: { in: [...ctx.propertyIds] } } } }, { leases: { none: {} }, createdById: ctx.userId }] };
 }

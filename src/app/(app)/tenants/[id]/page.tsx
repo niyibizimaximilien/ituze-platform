@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessageSquare } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CalendarDays, Coins, FileText, Home, IdCard, Mail, NotebookText, Phone, ShieldCheck, SquarePen, Wallet, Wrench } from "lucide-react";
 import { Screen } from "@/components/layout/screen";
@@ -42,7 +43,7 @@ export default async function TenantProfilePage({ params, searchParams }: { para
       back="/tenants"
       mobileAction={canEdit ? <Link href={`/tenants/${t.id}/edit`} aria-label="Edit tenant" className="rounded-full p-1.5 hover:bg-white/10"><SquarePen className="size-6" strokeWidth={1.75} /></Link> : undefined}
       mobileSearch={false}
-      actions={canEdit && <ButtonLink href={`/tenants/${t.id}/edit`} variant="secondary" icon={<SquarePen className="size-4" />}>Edit</ButtonLink>}
+      actions={<>{actor.permissions.has("messages.use") && <ButtonLink href={`/messages/new?tenant=${t.id}`} variant="secondary" icon={<MessageSquare className="size-4" />}>Message</ButtonLink>}{canEdit && <ButtonLink href={`/tenants/${t.id}/edit`} variant="secondary" icon={<SquarePen className="size-4" />}>Edit</ButtonLink>}</>}
     >
       {sp.created && <Notice>Tenant saved.{lease ? ` Lease ${lease.code} is active and the rent schedule is set.` : ""}</Notice>}
       {sp.saved && <Notice>Changes saved.</Notice>}
@@ -166,9 +167,9 @@ export default async function TenantProfilePage({ params, searchParams }: { para
 function ProfileCard({ icon, tone, title, caption, children, className, wrap }: { icon: typeof Wallet; tone: "coral" | "violet" | "amber"; title: string; caption: string; children?: React.ReactNode; className?: string; wrap?: boolean }) {
   return (
     <div className={`flex items-center gap-4 rounded-3xl bg-lavender-100/80 px-4 py-4 ${className ?? ""}`}>
-      <IconTile icon={icon} tone={tone} size="lg" className={wrap ? "self-start" : undefined} />
+      <IconTile icon={icon} tone={tone} className={wrap ? "self-start" : undefined} />
       <div className="min-w-0 flex-1">
-        <p className="text-lg font-semibold text-navy-900">{title}</p>
+        <p className="truncate text-[16px] font-semibold text-navy-900">{title}</p>
         <p className={wrap ? "text-[15px] text-muted" : "truncate text-[15px] text-muted"}>{caption}</p>
       </div>
       {children}

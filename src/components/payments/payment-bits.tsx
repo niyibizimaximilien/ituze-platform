@@ -35,8 +35,8 @@ export function PaymentRow({ p, badge, variant = "card" }: { p: PaymentRowData; 
   const reversed = p.status === "REVERSED" || p.status === "FAILED";
   if (variant === "plain") {
     return (
-      <Link href={`/payments/${p.id}`} className="flex items-center gap-4">
-        <Avatar name={p.tenant.fullName} src={p.tenant.photoUrl} size={60} />
+      <Link href={`/payments/${p.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+        <Avatar name={p.tenant.fullName} src={p.tenant.photoUrl} size={48} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-lg font-semibold text-navy-900">{p.tenant.fullName}</span>
           <span className="block text-[15px] text-muted">{formatDate(p.paidAt)}</span>
@@ -46,8 +46,8 @@ export function PaymentRow({ p, badge, variant = "card" }: { p: PaymentRowData; 
     );
   }
   return (
-    <Link href={`/payments/${p.id}`} className="flex items-center gap-4 rounded-3xl bg-lavender-100/80 px-3 py-3">
-      <Avatar name={p.tenant.fullName} src={p.tenant.photoUrl} size={60} />
+    <Link href={`/payments/${p.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+      <Avatar name={p.tenant.fullName} src={p.tenant.photoUrl} size={48} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-lg font-semibold text-navy-900">{p.tenant.fullName}</span>
         <span className="block truncate text-[15px] text-muted">Unit {p.lease.unit.name} · {p.lease.property.name}</span>

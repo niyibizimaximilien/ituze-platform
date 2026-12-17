@@ -38,3 +38,14 @@ export function initials(name: string): string {
 export function percent(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
 }
+
+/** "just now", "5 min ago", "3 h ago", "yesterday", else the date. */
+export function timeAgo(d: Date, now = new Date()): string {
+  const s = Math.max(0, Math.round((now.getTime() - d.getTime()) / 1000));
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86_400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 172_800) return "yesterday";
+  if (s < 7 * 86_400) return `${Math.floor(s / 86_400)} days ago`;
+  return formatDate(d);
+}

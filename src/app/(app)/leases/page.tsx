@@ -65,7 +65,7 @@ export default async function LeasesPage({ searchParams }: { searchParams: Promi
           <div className="flex items-center gap-3">
             <FileText className="size-10 text-coral-500" strokeWidth={1.5} />
             <div>
-              <p className="text-[28px] leading-tight font-semibold text-navy-900">Ituze</p>
+              <p className="text-xl leading-tight font-semibold text-navy-900">Ituze</p>
               <p className="text-muted">Lease Management</p>
             </div>
           </div>
@@ -81,18 +81,18 @@ export default async function LeasesPage({ searchParams }: { searchParams: Promi
             </div>
           </details>
         </div>
-        <h2 className="mt-6 text-[26px] font-semibold text-navy-900">{heading}</h2>
+        <h2 className="mt-6 text-[22px] font-semibold text-navy-900">{heading}</h2>
         <p className="text-lg text-muted">{leases.length} {leases.length === 1 ? "Lease" : "Leases"}</p>
         <div className="mt-5">
           {leases.length === 0 ? empty : (
-            <ul className="space-y-5">
+            <ul className="space-y-3">
               {rows.map((l) => {
                 const ended = ["EXPIRED", "TERMINATED", "RENEWED"].includes(l.status);
                 const renew = l.display === "EXPIRING_SOON" || l.display === "RENEWAL_DUE";
                 return (
                   <li key={l.id}>
-                    <Link href={`/leases/${l.id}`} className="flex items-center gap-4">
-                      <Avatar name={l.tenant.fullName} src={l.tenant.photoUrl} size={72} />
+                    <Link href={`/leases/${l.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+                      <Avatar name={l.tenant.fullName} src={l.tenant.photoUrl} size={52} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-lg font-semibold text-navy-900">{l.tenant.fullName}</span>
                         <span className="flex text-[15px] text-muted"><span className="truncate">{l.property.name}</span><span className="shrink-0">&nbsp;· Unit {l.unit.name}</span></span>

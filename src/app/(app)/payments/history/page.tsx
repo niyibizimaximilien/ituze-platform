@@ -70,7 +70,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
       <div className="lg:hidden">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-[26px] font-semibold text-navy-900">Payment History</h2>
+            <h2 className="text-[22px] font-semibold text-navy-900">Payment History</h2>
             <p className="text-muted">{data.total} {data.total === 1 ? "transaction" : "transactions"}{filtered ? " match" : ""}</p>
           </div>
           <details className="relative">

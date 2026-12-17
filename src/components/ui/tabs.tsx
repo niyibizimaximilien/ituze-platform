@@ -6,14 +6,14 @@ export type TabItem = { label: string; href: string; active: boolean; count?: nu
 /** Segmented control inside the navy mobile header (All / Active / New). */
 export function HeaderTabs({ items }: { items: TabItem[] }) {
   return (
-    <nav className="mx-auto mt-5 flex w-full max-w-md rounded-2xl bg-white/10 p-1.5" aria-label="Filter">
+    <nav className="mx-auto mt-4 flex w-full max-w-md rounded-2xl bg-white/10 p-1" aria-label="Filter">
       {items.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={t.active ? "page" : undefined}
           className={cn(
-            "flex-1 rounded-xl px-3 py-2.5 text-center text-[15px] font-medium transition-colors",
+            "flex-1 rounded-xl px-2 py-2 text-center text-sm font-medium whitespace-nowrap transition-colors",
             t.active ? "bg-navy-950 text-white shadow" : "text-white/85 hover:text-white",
           )}
         >

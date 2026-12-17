@@ -47,8 +47,8 @@ export default async function ArrearsPage({ searchParams }: { searchParams: Prom
             <ul className="space-y-3">
               {rows.map((r) => (
                 <li key={r.tenant.id} className="rounded-3xl bg-lavender-100/80 px-3 py-3">
-                  <Link href={`/arrears/${r.tenant.id}`} className="flex items-center gap-4">
-                    <Avatar name={r.tenant.fullName} src={r.tenant.photoUrl} size={56} />
+                  <Link href={`/arrears/${r.tenant.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+                    <Avatar name={r.tenant.fullName} src={r.tenant.photoUrl} size={52} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-lg font-semibold text-navy-900">{r.tenant.fullName}</span>
                       <span className="block truncate text-sm text-muted">Unit {r.unit} · {r.property}</span>

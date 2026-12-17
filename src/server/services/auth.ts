@@ -6,6 +6,7 @@ import { isPermissionKey, type PermissionKey } from "../auth/permissions";
 import { invalidateUserSessions } from "../auth/session";
 import { generateToken, hashToken } from "../auth/tokens";
 import { bootstrapOrganization } from "./organization";
+import { notifyPermission } from "./notifications";
 
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
@@ -318,6 +319,7 @@ export async function acceptInvitation(token: string, input: { fullName?: string
       entityType: "Membership",
       entityId: membership.id,
     });
+    await notifyPermission(tx, { organizationId: inv.organizationId, userId: user.id }, "team.manage", { type: "team_joined", title: `${user.fullName} joined the team`, body: inv.role.name, link: `/team/${membership.id}`, entityType: "Membership", entityId: membership.id });
     return { userId: user.id, organizationId: inv.organizationId };
   }, TX_OPTIONS);
 }

@@ -112,3 +112,20 @@ export async function deleteStoredFile(url: string | null | undefined) {
   if (!url?.startsWith("/files/")) return;
   await store().remove(url.slice("/files/".length)).catch(() => {});
 }
+
+/** Save every picked image in a multi-file field. Returns what was stored, for Document rows. */
+export async function saveImages(organizationId: string, folder: string, values: FormDataEntryValue[], max: number, field = "photos") {
+  const files = values.map(pickedFile).filter((f): f is File => !!f);
+  if (files.length > max) throw new DomainError(`Upload up to ${max} photos.`, field);
+  const saved: { url: string; name: string; type: string; size: number }[] = [];
+  try {
+    for (const f of files) {
+      const url = await saveImage(organizationId, folder, f, field);
+      saved.push({ url, name: f.name, type: url.endsWith(".png") ? "image/png" : url.endsWith(".webp") ? "image/webp" : "image/jpeg", size: f.size });
+    }
+  } catch (e) {
+    await Promise.all(saved.map((s) => deleteStoredFile(s.url)));
+    throw e;
+  }
+  return saved;
+}

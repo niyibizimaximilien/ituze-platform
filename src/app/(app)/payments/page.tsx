@@ -36,7 +36,7 @@ export default async function PaymentsPage() {
     <Screen title="Payments & Rent Collection" mobileTitle="Payments" subtitle="Track, collect and manage all rent payments." tabs={tabs} actions={recordBtn}>
       {/* ── Phone (mockup 15) ── */}
       <div className="lg:hidden">
-        <h2 className="text-[26px] font-semibold text-navy-900">Payments Overview</h2>
+        <h2 className="text-[22px] font-semibold text-navy-900">Payments Overview</h2>
         <p className="text-muted">Rental collection and payment summary</p>
         <div className="mt-5 space-y-3">
           <StatRow icon={Coins} tone="green" title="Total Collected" caption="This month" value={formatRWF(stats.collectedThisMonth)} href="/payments/history?period=month" />
@@ -48,7 +48,7 @@ export default async function PaymentsPage() {
         <h3 className="mt-7 text-xl font-semibold text-navy-900">Recent Payments</h3>
         <div className="mt-4">
           {noPayments ? <EmptyState icon={Wallet} title="No payments yet" body="Record the first rent payment you receive." action={recordBtn} /> : (
-            <ul className="space-y-4">
+            <ul className="space-y-3">
               {recent.items.slice(0, 5).map((p) => <li key={p.id}><PaymentRow p={p} badge={paymentBadge(p)} variant="plain" /></li>)}
             </ul>
           )}

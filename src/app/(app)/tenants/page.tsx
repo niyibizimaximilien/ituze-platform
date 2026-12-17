@@ -52,9 +52,9 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
       <div className="lg:hidden">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <HouseMark className="size-10 text-coral-500" />
+            <HouseMark className="size-8 text-coral-500" />
             <div>
-              <p className="text-[28px] leading-tight font-semibold text-navy-900">Ituze</p>
+              <p className="text-xl leading-tight font-semibold text-navy-900">Ituze</p>
               <p className="text-muted">Tenant Management</p>
             </div>
           </div>
@@ -65,20 +65,20 @@ export default async function TenantsPage({ searchParams }: { searchParams: Prom
             </div>
           </details>
         </div>
-        <h2 className="mt-6 text-[26px] font-semibold text-navy-900">{heading}</h2>
-        <p className="text-lg text-muted">{tenants.length} {tenants.length === 1 ? "Tenant" : "Tenants"}</p>
+        <h2 className="mt-5 text-[22px] font-semibold text-navy-900">{heading}</h2>
+        <p className="text-muted">{tenants.length} {tenants.length === 1 ? "Tenant" : "Tenants"}</p>
         <div className="mt-5">
           {tenants.length === 0 ? empty : (
-            <ul className="space-y-5">
+            <ul className="space-y-3">
               {rows.map((t) => (
                 <li key={t.id}>
-                  <Link href={`/tenants/${t.id}`} className="flex items-center gap-4">
-                    <Avatar name={t.fullName} src={t.photoUrl} size={72} />
+                  <Link href={`/tenants/${t.id}`} className="flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-card transition-opacity active:opacity-80">
+                    <Avatar name={t.fullName} src={t.photoUrl} size={52} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-lg font-semibold text-navy-900">{t.fullName}</span>
+                      <span className="block truncate text-[16px] font-semibold text-navy-900">{t.fullName}</span>
                       {t.lease ? (
-                        <span className="flex text-[15px] text-muted"><span className="truncate">{t.lease.property.name}</span><span className="shrink-0">&nbsp;· Unit {t.lease.unit.name}</span></span>
-                      ) : <span className="block text-[15px] text-muted">No unit assigned</span>}
+                        <span className="flex text-sm text-muted"><span className="truncate">{t.lease.property.name}</span><span className="shrink-0">&nbsp;· Unit {t.lease.unit.name}</span></span>
+                      ) : <span className="block text-sm text-muted">No unit assigned</span>}
                     </span>
                     <RentCell rent={t.rent} rentAmount={t.lease?.rentAmount} />
                   </Link>
