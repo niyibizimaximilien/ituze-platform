@@ -19,3 +19,10 @@ export function whatsappLink(phone: string, text: string) {
 export function smsLink(phone: string, text: string) {
   return `sms:${phone.replace(/\s/g, "")}?body=${encodeURIComponent(text)}`;
 }
+
+/** Receipt message sent to the tenant after a payment. */
+export function receiptText(r: { tenantName: string; amount: number; unit: string; property: string; paidAt: Date; receiptNo: string; balance: number; orgName?: string }) {
+  const first = r.tenantName.split(/\s+/)[0];
+  const bal = r.balance > 0 ? ` Balance still due: ${formatRWF(r.balance)}.` : " Your rent is fully paid up to date.";
+  return `Muraho ${first}, we received ${formatRWF(r.amount)} for ${r.property}, unit ${r.unit} on ${formatDate(r.paidAt)}. Receipt ${r.receiptNo}.${bal} Murakoze!${r.orgName ? ` - ${r.orgName}` : ""}`;
+}

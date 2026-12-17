@@ -37,7 +37,7 @@ export async function getInsights(ctx: ActorContext, opts: { propertyId?: string
   const [overdueRows, ending, urgent, thisMonth, lastMonth, vacant, payByProp, expByProp, properties, calendar] = await Promise.all([
     seeArrears
       ? db.rentSchedule.findMany({
-          where: { organizationId: org, ...OPEN_SCHEDULE, dueDate: { lt: today }, lease: { status: { in: ["ACTIVE", "EXPIRED", "TERMINATED"] }, ...prop } },
+          where: { organizationId: org, ...OPEN_SCHEDULE, dueDate: { lt: today }, lease: { status: { in: ["ACTIVE", "EXPIRED", "TERMINATED", "RENEWED"] }, ...prop } },
           orderBy: { dueDate: "asc" },
           select: {
             id: true, dueDate: true, amountDue: true, amountPaid: true,

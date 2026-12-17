@@ -31,7 +31,7 @@ export default async function TenantProfilePage({ params, searchParams }: { para
   const canRemind = actor.permissions.has("arrears.follow_up") && lease && nextDue;
   const unitLine = lease ? `${lease.property.name} · Unit ${lease.unit.name}` : "No unit assigned";
   const reminders = canRemind && (
-    <ReminderButtons phone={t.phone} tenantName={t.fullName} amount={outstanding || nextDue.amount} unit={lease.unit.name} property={lease.property.name} dueDate={nextDue.dueDate} overdue={nextDue.overdue} orgName={viewer?.orgName} />
+    <ReminderButtons tenantId={t.id} leaseId={lease.id} phone={t.phone} tenantName={t.fullName} amount={outstanding || nextDue.amount} unit={lease.unit.name} property={lease.property.name} dueDate={nextDue.dueDate} overdue={nextDue.overdue} orgName={viewer?.orgName} />
   );
 
   return (

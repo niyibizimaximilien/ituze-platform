@@ -84,7 +84,7 @@ export default async function OccupiedUnitsPage({ searchParams }: { searchParams
                       </span>
                     </Link>
                     <span className="text-sm font-semibold text-navy-900">{formatRWF(d.balance)}</span>
-                    {canRemind && <ReminderButtons compact phone={d.lease.tenant.phone} tenantName={d.lease.tenant.fullName} amount={d.balance} unit={d.lease.unit.name} property={d.lease.property.name} dueDate={d.dueDate} overdue={d.state === "OVERDUE"} orgName={viewer?.orgName} />}
+                    {canRemind && <ReminderButtons compact tenantId={d.lease.tenant.id} leaseId={d.lease.id} phone={d.lease.tenant.phone} tenantName={d.lease.tenant.fullName} amount={d.balance} unit={d.lease.unit.name} property={d.lease.property.name} dueDate={d.dueDate} overdue={d.state === "OVERDUE"} orgName={viewer?.orgName} />}
                   </li>
                 ))}
               </ul>

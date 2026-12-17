@@ -42,7 +42,8 @@ function Bar() {
     }
     function onSubmit(e: SubmitEvent) {
       const form = e.target as HTMLFormElement;
-      if ((form.method || "get").toLowerCase() === "get") start();
+      // getAttribute: a field named "method" would shadow form.method.
+      if ((form.getAttribute("method") || "get").toLowerCase() === "get") start();
     }
     function start() {
       setProgress(8);

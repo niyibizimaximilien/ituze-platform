@@ -1,6 +1,7 @@
 import { db } from "../db/client";
 import { assertCan, propertyScope, type ActorContext } from "../auth/context";
 import { addDays, kigaliToday, monthRange } from "@/lib/dates";
+import { syncLeaseStatuses } from "./leases";
 
 export type DashboardFilters = { propertyId?: string; month?: Date };
 
@@ -13,6 +14,7 @@ export type DashboardFilters = { propertyId?: string; month?: Date };
  */
 export async function getDashboard(ctx: ActorContext, filters: DashboardFilters = {}) {
   assertCan(ctx, "dashboard.view");
+  await syncLeaseStatuses(ctx.organizationId);
   const org = ctx.organizationId;
   const scope = propertyScope(ctx);
   const propertyFilter =

@@ -67,7 +67,7 @@ export async function getProperty(ctx: ActorContext, id: string) {
       orderBy: [{ name: "asc" }],
       select: {
         id: true, code: true, name: true, floor: true, sizeSqm: true, bedrooms: true, rentAmount: true, status: true, unitType: true,
-        leases: { where: { status: "ACTIVE" }, take: 1, select: { id: true, rentAmount: true, endDate: true, tenant: { select: { id: true, fullName: true, photoUrl: true } } } },
+        leases: { where: { status: "ACTIVE" }, orderBy: { startDate: "asc" }, take: 1, select: { id: true, rentAmount: true, endDate: true, tenant: { select: { id: true, fullName: true, photoUrl: true } } } },
       },
     }),
     db.rentSchedule.findMany({
