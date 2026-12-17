@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Check, Copy, KeyRound, Link2, MessageCircle, Smartphone, UserCheck, UserX } from "lucide-react";
+import { useActionState } from "react";
+import { Check, KeyRound, Link2, MessageCircle, Smartphone, UserCheck, UserX } from "lucide-react";
 import { initialFormState, type FormState } from "@/lib/action-state";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FormError } from "@/components/ui/form";
+import { CopyButton } from "@/components/feedback/copy-button";
 import { smsLink, whatsappLink } from "@/lib/reminders";
 
 type Status = "none" | "invited" | "active" | "revoked";
@@ -29,7 +30,6 @@ export function PortalAccessCard({ status, signInWith, lastLogin, linkExpires, c
 }) {
   const [state, inviteAction, pending] = useActionState(invite, initialFormState);
   const [revokeState, revokeAction, revoking] = useActionState(revoke, initialFormState);
-  const [copied, setCopied] = useState(false);
   const link = state.values?.link;
   const first = tenantName.split(/\s+/)[0];
   const text = link ? `Muraho ${first}, ${state.values?.orgName ?? "we"} now use Ituze for rent, receipts and repairs. Open your tenant account here: ${link} You will sign in with ${state.values?.signInWith ?? signInWith}.` : "";
@@ -58,7 +58,7 @@ export function PortalAccessCard({ status, signInWith, lastLogin, linkExpires, c
           <div className="mt-3 grid grid-cols-3 gap-2">
             <a href={whatsappLink(phone, text)} target="_blank" rel="noopener" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-success-600 text-sm font-medium text-white"><MessageCircle className="size-4" />WhatsApp</a>
             <a href={smsLink(phone, text)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-navy-900 text-sm font-medium text-white"><Smartphone className="size-4" />SMS</a>
-            <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white text-sm font-medium text-navy-900 shadow-card">{copied ? <Check className="size-4" /> : <Copy className="size-4" />}{copied ? "Copied" : "Copy"}</button>
+            <CopyButton value={link} toastTitle="Account link copied" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-white text-sm font-medium text-navy-900 shadow-card" />
           </div>
         </div>
       )}

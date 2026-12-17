@@ -36,7 +36,7 @@ export function UnitForm({
   const many = Number(count) > 1;
 
   return (
-    <form action={formAction} className="lg:grid lg:grid-cols-[minmax(240px,320px)_1fr] lg:gap-8 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
+    <form action={formAction} data-unsaved-guard className="lg:grid lg:grid-cols-[minmax(240px,320px)_1fr] lg:gap-8 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
       <div className="lg:sticky lg:top-6 lg:self-start">
         <CoverPhotoPicker current={photoUrl} title="Upload Unit Photo" caption="Optional: a photo of the room or shop" error={err.photo} />
       </div>

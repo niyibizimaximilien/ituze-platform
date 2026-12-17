@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { toast } from "@/lib/toast";
 import { initialFormState, type FormState } from "@/lib/action-state";
 import { Button } from "@/components/ui/button";
 import { FormError, TextArea } from "@/components/ui/form";
@@ -10,6 +11,7 @@ type Action = (s: FormState, f: FormData) => Promise<FormState>;
 /** One-button form (Approve lease, Verify payment). */
 export function ActionButton({ action, label, variant = "primary", className, icon }: { action: Action; label: string; variant?: "primary" | "secondary" | "navy" | "outline"; className?: string; icon?: React.ReactNode }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
+  useEffect(() => { if (state.message) toast.success(state.message); }, [state]);
   return (
     <form action={formAction} className={className}>
       <FormError message={state.error} />

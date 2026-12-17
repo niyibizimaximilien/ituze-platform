@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { BadgeCheck, Briefcase, Check, Copy, Mail, MessageCircle, Shield, User } from "lucide-react";
+import { BadgeCheck, Briefcase, Mail, MessageCircle, Shield, User } from "lucide-react";
 import { initialFormState, type FormState } from "@/lib/action-state";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
+import { CopyButton } from "@/components/feedback/copy-button";
 import { Field, FormError, SelectInput, TextInput } from "@/components/ui/form";
 import { cn } from "@/lib/cn";
 
@@ -42,7 +43,6 @@ type InviteState = FormState & { link?: string; delivered?: boolean; email?: str
 
 export function InviteForm({ action, roles, properties }: { action: Action<InviteState>; roles: Role[]; properties: Prop[] }) {
   const [state, formAction, pending] = useActionState(action, initialFormState as InviteState);
-  const [copied, setCopied] = useState(false);
   const v = state.values ?? {};
   const err = state.fieldErrors ?? {};
   if (state.message === "invited" && state.link) {
@@ -52,7 +52,7 @@ export function InviteForm({ action, roles, properties }: { action: Action<Invit
         <div className="flex items-start gap-3 rounded-3xl bg-success-50 p-4 text-success-700"><BadgeCheck className="mt-0.5 size-5 shrink-0" /><p>Invitation created for <b>{state.email}</b>.{state.delivered ? " We emailed the link too." : " Email isn't set up yet, so share the link below yourself."} It works for 7 days.</p></div>
         <div className="rounded-3xl bg-lavender-100/80 p-4"><p className="text-xs text-muted">Invitation link</p><p className="mt-1 text-sm break-all text-navy-900">{state.link}</p></div>
         <div className="flex flex-wrap gap-3">
-          <Button type="button" variant="navy" icon={copied ? <Check className="size-5" /> : <Copy className="size-5" />} onClick={() => navigator.clipboard?.writeText(state.link!).then(() => setCopied(true))}>{copied ? "Copied" : "Copy link"}</Button>
+          <CopyButton value={state.link} label="Copy link" toastTitle="Invitation link copied" className={buttonClass("navy", "md")} iconClassName="size-5" />
           <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="inline-flex h-12 items-center gap-2 rounded-full bg-success-600 px-6 font-medium text-white"><MessageCircle className="size-5" />Share on WhatsApp</a>
           <ButtonLink href="/team" variant="secondary">Back to team</ButtonLink>
         </div>
@@ -60,7 +60,7 @@ export function InviteForm({ action, roles, properties }: { action: Action<Invit
     );
   }
   return (
-    <form action={formAction} className="space-y-5 lg:max-w-3xl lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
+    <form action={formAction} data-unsaved-guard className="space-y-5 lg:max-w-3xl lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
       <FormError message={state.error} />
       <div className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-5 lg:space-y-0">
         <Field label="Email" error={err.email}><TextInput icon={Mail} type="email" name="email" defaultValue={v.email} placeholder="name@example.com" required invalid={!!err.email} /></Field>
@@ -83,7 +83,7 @@ export function MemberForm({ action, roles, properties, initial, lockRole }: { a
   const v = state.values ?? {};
   const err = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} data-unsaved-guard className="space-y-5">
       <FormError message={state.error} />
       <Field label="Role" error={err.roleId} hint={lockRole}>
         <SelectInput icon={Shield} name="roleId" defaultValue={v.roleId ?? initial.roleId} invalid={!!err.roleId} disabled={!!lockRole}>
@@ -109,7 +109,7 @@ export function RoleForm({ action, matrix, initial, locked, submitLabel }: {
   const err = state.fieldErrors ?? {};
   const v = state.values ?? {};
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} data-unsaved-guard className="space-y-6">
       <FormError message={state.error} />
       <div className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:space-y-0">
         <Field label="Role name" error={err.name}><TextInput icon={Shield} name="name" defaultValue={v.name ?? initial.name} maxLength={60} required disabled={locked} /></Field>

@@ -35,7 +35,7 @@ export function PayForm({ action, leases, hasMomo }: { action: Action; leases: P
   const [method, setMethod] = useState(v.method ?? (hasMomo ? "MTN_MOMO" : "BANK_TRANSFER"));
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} data-unsaved-guard className="space-y-5" noValidate>
       <FormError message={state.error} />
       <input type="hidden" name="idempotencyKey" value={key} />
       {leases.length > 1 ? (
@@ -97,7 +97,7 @@ export function RepairForm({ action, units }: { action: Action; units: { id: str
   const e = state.fieldErrors ?? {};
   const [priority, setPriority] = useState(v.priority ?? "MEDIUM");
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form action={formAction} data-unsaved-guard className="space-y-5" noValidate>
       <FormError message={state.error} />
       {units.length > 1 ? (
         <Field label="Where" error={e.unitId}>

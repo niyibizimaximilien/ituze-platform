@@ -85,7 +85,7 @@ export function PaymentForm({ action, leases, today, initialLeaseId, compact, ca
   const owed = lease ? owedNow(lease, today) : 0;
 
   return (
-    <form action={formAction} className={compact ? "space-y-4" : "space-y-5 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card"}>
+    <form action={formAction} data-unsaved-guard className={compact ? "space-y-4" : "space-y-5 lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card"}>
       <input type="hidden" name="idempotencyKey" value={key} />
       <input type="hidden" name="leaseId" value={leaseId} />
       <FormError message={state.error} />

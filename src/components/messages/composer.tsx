@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { SendHorizontal, Users, User } from "lucide-react";
+import { LoaderCircle, SendHorizontal, Users, User } from "lucide-react";
 import { initialFormState, type FormState } from "@/lib/action-state";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, SelectInput, TextArea, TextInput } from "@/components/ui/form";
@@ -9,32 +9,53 @@ import { cn } from "@/lib/cn";
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>;
 
-/** Reply box under a thread. Clears after a successful send; Enter sends, Shift+Enter adds a line. */
+/**
+ * Reply box under a thread. Clears after a successful send; Enter sends,
+ * Shift+Enter adds a line. Optimistic: your message shows as a "Sending…"
+ * bubble the moment you press send, and the box empties straight away.
+ */
 export function Composer({ action }: { action: Action }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const ref = useRef<HTMLFormElement>(null);
+  const [outgoing, setOutgoing] = useState("");
   useEffect(() => { if (state.message === "sent") ref.current?.reset(); }, [state]);
   return (
-    <form ref={ref} action={formAction} className="flex items-end gap-2">
-      <div className="min-w-0 flex-1">
-        <FormError message={state.error} />
-        <textarea
-          name="body"
-          rows={1}
-          required
-          maxLength={4000}
-          defaultValue={state.message === "sent" ? "" : state.values?.body}
-          placeholder="Write a message…"
-          aria-label="Message"
-          className="block max-h-40 min-h-12 w-full resize-y rounded-3xl bg-white px-5 py-3 text-[15px] text-navy-900 shadow-card outline-none placeholder:text-subtle focus:ring-2 focus:ring-lavender-400"
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-        />
-        {state.fieldErrors?.body && <p className="px-3 text-sm text-danger-600" role="alert">{state.fieldErrors.body}</p>}
-      </div>
-      <button disabled={pending} aria-label="Send" className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-coral-500 text-white shadow-fab transition-opacity disabled:opacity-60">
-        <SendHorizontal className="size-5" />
-      </button>
-    </form>
+    <div>
+      {pending && outgoing && (
+        <div className="mb-3 flex justify-end" aria-live="polite">
+          <div className="max-w-[85%] animate-slide-up rounded-3xl rounded-br-lg bg-navy-900/80 px-4 py-2.5 text-white lg:max-w-[70%]" data-testid="sending-bubble">
+            <p className="text-[15px] whitespace-pre-wrap break-words">{outgoing}</p>
+            <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-lavender-300"><LoaderCircle className="size-3 animate-spin" aria-hidden /> Sending…</p>
+          </div>
+        </div>
+      )}
+      <form
+        ref={ref}
+        action={formAction}
+        className="flex items-end gap-2"
+        onSubmit={(e) => setOutgoing(String(new FormData(e.currentTarget).get("body") ?? "").trim())}
+      >
+        <div className="min-w-0 flex-1">
+          <FormError message={state.error} />
+          <textarea
+            name="body"
+            rows={1}
+            required
+            maxLength={4000}
+            defaultValue={state.message === "sent" ? "" : state.values?.body}
+            placeholder="Write a message…"
+            aria-label="Message"
+            className={cn("block max-h-40 min-h-12 w-full resize-y rounded-3xl bg-white px-5 py-3 text-[15px] text-navy-900 shadow-card outline-none transition-opacity placeholder:text-subtle focus:ring-2 focus:ring-lavender-400", pending && "opacity-40")}
+            readOnly={pending}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+          />
+          {state.fieldErrors?.body && <p className="px-3 text-sm text-danger-600" role="alert">{state.fieldErrors.body}</p>}
+        </div>
+        <button disabled={pending} aria-label={pending ? "Sending" : "Send"} aria-busy={pending || undefined} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-coral-500 text-white shadow-fab transition hover:bg-coral-600 disabled:opacity-70 motion-safe:active:scale-90">
+          <SendHorizontal className={cn("size-5 transition-transform duration-300", pending && "translate-x-1 -translate-y-0.5 opacity-60")} />
+        </button>
+      </form>
+    </div>
   );
 }
 
@@ -50,7 +71,7 @@ export function NewConversationForm({ action, tenants, staff, initial }: {
   const err = state.fieldErrors ?? {};
   const [to, setTo] = useState<"tenant" | "team">((v.to as "tenant" | "team") ?? initial.to ?? (tenants.length ? "tenant" : "team"));
   return (
-    <form action={formAction} className="space-y-5 lg:max-w-3xl lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
+    <form action={formAction} data-unsaved-guard className="space-y-5 lg:max-w-3xl lg:rounded-[1.75rem] lg:bg-white/70 lg:p-8 lg:shadow-card">
       <FormError message={state.error} />
       <input type="hidden" name="to" value={to} />
       <div className="grid grid-cols-2 gap-2 rounded-full bg-lavender-200/70 p-1" role="radiogroup" aria-label="Send to">

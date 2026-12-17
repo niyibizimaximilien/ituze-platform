@@ -51,14 +51,7 @@ export function SectionTitle({ title, caption, action, count }: { title: string;
   );
 }
 
-/** Green confirmation strip after a save (driven by ?created=1 / ?saved=1). */
-export function Notice({ children, tone = "success" }: { children: React.ReactNode; tone?: "success" | "info" }) {
-  return (
-    <p role="status" className={cn("mb-5 rounded-3xl px-5 py-3.5 text-[15px]", tone === "success" ? "bg-success-50 text-success-700" : "bg-lavender-100 text-navy-900")}>
-      {children}
-    </p>
-  );
-}
+export { Notice } from "@/components/feedback/notice";
 
 /** Search box for desktop list headers (GET form, keeps other filters). */
 export function SearchBox({ q, placeholder, hidden = {} }: { q?: string; placeholder: string; hidden?: Record<string, string | undefined> }) {
