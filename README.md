@@ -41,6 +41,23 @@ override with `TEST_DATABASE_URL`):
 npm test
 ```
 
+Browser tests (desktop + phone, every screen, security, a full journey) need a
+build and a second throwaway database (default `ituze_e2e`, override with
+`E2E_DATABASE_URL`):
+
+```bash
+npm run build && npm run test:e2e
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run test:all` | lint, types, unit + integration, build, browser tests |
+| `npm run db:check` | read-only validation of the data against 19 business rules |
+| `npm run deploy:check` | missing production settings and unapplied migrations |
+
+See `docs/TESTING.md` (test plan and latest results) and `docs/DEPLOYMENT.md`
+(going live, backups, recovery, rollback).
+
 ## Project layout
 
 ```
