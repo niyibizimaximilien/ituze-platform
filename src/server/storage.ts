@@ -70,13 +70,34 @@ const supabaseDriver = (url: string, serviceKey: string): Driver => {
   };
 };
 
+/** Hosts like Vercel have no lasting disk: files saved there would vanish, so refuse instead. */
+const unconfiguredDriver = (): Driver => ({
+  async put() {
+    throw new DomainError("Photo uploads aren't set up on this server yet. Ask your administrator to connect file storage.", "photo");
+  },
+  async get() {
+    return null;
+  },
+  async remove() {},
+});
+
 let driver: Driver | null = null;
 function store(): Driver {
   if (!driver) {
-    const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
-    driver = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY ? supabaseDriver(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) : localDriver();
+    const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VERCEL } = process.env;
+    driver = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
+      ? supabaseDriver(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+      : VERCEL
+        ? unconfiguredDriver()
+        : localDriver();
   }
   return driver;
+}
+
+/** Which storage is in use, for the settings page. */
+export function storageMode(): "supabase" | "local" | "none" {
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VERCEL } = process.env;
+  return SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY ? "supabase" : VERCEL ? "none" : "local";
 }
 
 /** Detect the real image type from its first bytes (never trust the browser's claim). */
